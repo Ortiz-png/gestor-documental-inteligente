@@ -4,43 +4,82 @@ Proyecto formativo **#21** asignado en el programa **Tecnólogo en Análisis y D
 
 - **Aprendiz:** Santiago Ortiz Claros
 - **Nivel:** Avanzado
-- **Metodología:** Scrum (4 semanas)
+- **Metodología:** Scrum simplificado (4 semanas)
 - **Stack Tecnológico:** Python · FastAPI · PostgreSQL
 
 ---
 
-## Objetivo del Proyecto
+## Descripción y Alcance (MVP 4 Semanas)
 
-Diseñar y desarrollar un **Gestor Documental Inteligente** capaz de almacenar, organizar, indexar y consultar documentos mediante capacidades de inteligencia artificial (extracción de metadatos, clasificación automática, búsqueda semántica/inteligente y panel de control), siguiendo buenas prácticas de arquitectura, seguridad y desarrollo iterativo bajo Scrum.
+Sistema web para el **almacenamiento, clasificación y consulta inteligente de documentos**:
+- **Módulos principales:** `documentos`, `categorías`, `usuarios` y `búsquedas`.
+- **Capacidades de IA:** Extracción automática de texto y generación de resúmenes ejecutivos.
+- **Límite de alcance:** Enfoque en MVP funcional y verificable en 4 semanas (sin integraciones externas complejas fuera del alcance de clase).
+
+---
+
+## Estrategia de Ramas (Git Flow Simplificado)
+
+- `main`: Rama estable de producción / entregas finales validadas.
+- `QA`: Rama de pruebas funcionales, integración y verificación previa a `main`.
+- `develop`: Rama principal de desarrollo e integración de nuevas funcionalidades.
 
 ---
 
 ## Flujo de Herramientas (Semana 1)
 
-1. **Prompt Cowboy:** Refinamiento del prompt base para el diseño funcional y de interfaz del sistema.
-2. **NotebookLM:** Centralización de fuentes, requisitos del proyecto, arquitectura y documentación técnica.
-3. **Google Stitch:** Generación de prototipos visuales (canvas/pantallas sin código) para validar la interfaz de usuario.
-4. **Google AI Studio:** Construcción asistida de componentes y lógica del aplicativo a partir de los insumos validados.
+1. **Prompt Cowboy:** Refinamiento del prompt base para el diseño funcional y de interfaz.
+2. **NotebookLM:** Centralización de fuentes, requisitos (SRS), modelo de datos y documentación.
+3. **Google Stitch:** Generación de prototipos visuales (canvas/pantallas sin código, en lugar de Figma).
+4. **Google AI Studio:** Apoyo en la construcción progresiva del aplicativo con los insumos validados.
 
 ---
 
-## Estructura del Repositorio
+## Cronograma Scrum (4 Semanas)
+
+| Semana | Sprint | Actividad Principal | Evidencias / Entregables |
+| :--- | :--- | :--- | :--- |
+| **1 (Actual)** | Sprint 1 | Análisis y diseño | SRS, Historias de Usuario/Backlog, MER y UML, Prototipo en Stitch, Registro de Prompts |
+| **2** | Sprint 2 | Backend y base de datos | Esquema PostgreSQL, API REST en FastAPI, Auth/Roles, CRUD y documentación de endpoints |
+| **3** | Sprint 3 | Frontend e integración | Interfaz gráfica responsive, integración con API, validaciones y pruebas de integración |
+| **4** | Sprint 4 | Pruebas y despliegue | Pruebas funcionales/usabilidad, correcciones, despliegue, MVP y sustentación |
+
+---
+
+## Rúbrica de Evaluación (100 Puntos)
+
+| Criterio | Puntos |
+| :--- | :---: |
+| Análisis de requisitos e historias de usuario | 10 |
+| Diseño de arquitectura y base de datos | 15 |
+| Desarrollo del backend | 15 |
+| Desarrollo del frontend | 15 |
+| Integración y funcionamiento | 15 |
+| Pruebas de software y calidad | 15 |
+| Uso responsable y documentado de IA | 5 |
+| Sustentación y dominio técnico | 10 |
+| **Total** | **100** |
+
+---
+
+## Reglas de Trabajo con IA
+
+1. Todo código o artefacto generado con IA debe ser **revisado y explicado** por el aprendiz.
+2. Mantener el repositorio en GitHub con historial de cambios claro (`develop` → `QA` → `main`).
+3. **Documentar los prompts más importantes** utilizados en [docs/semana-1/04-registro-prompts-ia.md](docs/semana-1/04-registro-prompts-ia.md).
+4. No entregar código que no se pueda explicar ni modificar en vivo durante la sustentación.
+5. Incluir pruebas funcionales y de integración verificables.
+
+---
+
+## Estructura de Documentación (Semana 1)
 
 ```text
-.
-├── docs/
-│   └── semana-1/
-│       ├── prompt-base-gestor-documental.md   # Prompt base inspirado en la plantilla de referencia
-│       └── fuente-notebooklm.md               # Documento fuente inicial para NotebookLM
-├── .gitignore
-└── README.md
+docs/semana-1/
+├── 01-SRS-requisitos.md                 # Documento de Requisitos del Software (SRS)
+├── 02-product-backlog-historias.md      # Product Backlog e Historias de Usuario
+├── 03-modelo-er-y-uml.md                # MER (PostgreSQL), Casos de Uso y Clases UML
+├── 04-registro-prompts-ia.md            # Bitácora de prompts usados con IA
+├── prompt-base-gestor-documental.md     # Prompt base para refinar en Prompt Cowboy
+└── fuente-notebooklm.md                 # Fuente consolidada para cargar en NotebookLM
 ```
-
----
-
-## Plan de Trabajo (Scrum — 4 Semanas)
-
-- **Semana 1 (Actual):** Definición de alcance, refinamiento de prompts (Prompt Cowboy), base de conocimiento (NotebookLM), diseño visual de interfaces (Stitch) y configuración inicial del repositorio.
-- **Semana 2:** Diseño de base de datos en PostgreSQL, arquitectura del backend en FastAPI y modelos principales. *(Pendiente de detallar con la guía de clase).*
-- **Semana 3:** Integración de funcionalidades inteligentes (procesamiento/clasificación/búsqueda) e interfaz de usuario. *(Pendiente de detallar con la guía de clase).*
-- **Semana 4:** Pruebas, ajustes finales, documentación y entrega. *(Pendiente de detallar con la guía de clase).*
