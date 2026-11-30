@@ -79,7 +79,7 @@ docs/
 ├── referencias/
 │   └── prompt-referencia-auditor.md           # Plantilla de prompt de referencia
 └── semana-1/
-    ├── SRS_Gestor_Documental_Inteligente.docx # SRS oficial en Word (28 HU + diagramas + 6 mockups)
+    ├── SRS_Gestor_Documental_Inteligente_Completo.docx # SRS unificado en Word (39 tablas, 28 HU detalladas + 8 figuras)
     ├── 01-SRS-requisitos.md                   # Requisitos del Software (SRS en Markdown)
     ├── 02-product-backlog-historias.md        # Product Backlog con 28 Historias de Usuario
     ├── 03-modelo-er-y-uml.md                  # MER (PostgreSQL), Casos de Uso y Clases UML
