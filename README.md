@@ -79,13 +79,16 @@ docs/
 ├── referencias/
 │   └── prompt-referencia-auditor.md           # Plantilla de prompt de referencia
 └── semana-1/
-    ├── SRS_Gestor_Documental_Inteligente.docx # Documento SRS oficial en Word (28 HU)
+    ├── SRS_Gestor_Documental_Inteligente.docx # SRS oficial en Word (28 HU + diagramas + 6 mockups)
     ├── 01-SRS-requisitos.md                   # Requisitos del Software (SRS en Markdown)
     ├── 02-product-backlog-historias.md        # Product Backlog con 28 Historias de Usuario
     ├── 03-modelo-er-y-uml.md                  # MER (PostgreSQL), Casos de Uso y Clases UML
-    ├── 04-registro-prompts-ia.md              # Bitácora de prompts usados con IA
+    ├── 04-registro-prompts-ia.md              # Bitácora de prompts y herramientas IA
     ├── 05-prompt-optimizado-promptcowboy.md   # Prompt refinado en Prompt Cowboy
     ├── 06-prompt-base-gestor-documental.md    # Prompt base adaptado al proyecto
-    └── 07-fuente-notebooklm.md                # Fuente consolidada para NotebookLM
+    ├── 07-fuente-notebooklm.md                # Fuente consolidada para NotebookLM
+    ├── design-system/                         # Sistema de diseño Enterprise (ui-ux-pro-max)
+    ├── diagramas/                             # MER PostgreSQL y Arquitectura FastAPI (HTML/SVG + PNG)
+    └── prototipo-ui/                          # Mockups interactivos (Tailwind + Lucide + Chart.js) + capturas
 ```
 

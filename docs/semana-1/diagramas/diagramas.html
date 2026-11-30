@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Diagramas — Gestor Documental Inteligente</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Fira Sans', sans-serif; background: #F8FAFC; color: #0F172A; margin: 0; padding: 32px; display: flex; flex-direction: column; gap: 36px; align-items: center; }
+    .board { background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 16px; padding: 28px; width: 1280px; box-shadow: 0 2px 8px rgba(15,23,42,0.05); }
+    h1 { margin: 0 0 4px 0; font-size: 22px; color: #1E3A8A; }
+    .sub { margin: 0 0 20px 0; font-size: 13px; color: #475569; }
+    svg text { font-family: 'Fira Sans', sans-serif; }
+    .mono { font-family: 'Fira Code', monospace; }
+  </style>
+</head>
+<body>
+  <!-- DIAGRAMA 1: MER POSTGRESQL -->
+  <div id="mer-board" class="board">
+    <h1>Modelo Entidad-Relación (MER) — PostgreSQL</h1>
+    <p class="sub">Proyecto #21: Gestor Documental Inteligente · SENA ADSO Ficha 3407799 · Santiago Ortiz Claros</p>
+    <svg width="1224" height="580" viewBox="0 0 1224 580" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#1E40AF"/></marker>
+        <marker id="arrowAmber" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#D97706"/></marker>
+        <marker id="arrowSlate" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#475569"/></marker>
+      </defs>
+
+      <!-- USUARIOS -->
+      <rect x="20" y="20" width="310" height="216" rx="10" fill="#FFFFFF" stroke="#1E40AF" stroke-width="2"/>
+      <path d="M20 30 Q20 20 30 20 L320 20 Q330 20 330 30 L330 56 L20 56 Z" fill="#1E40AF"/>
+      <text x="36" y="43" fill="#FFFFFF" font-size="15" font-weight="700">USUARIOS</text>
+      <text x="36" y="78" fill="#1E3A8A" font-size="12.5" class="mono" font-weight="600">PK  id : SERIAL</text>
+      <text x="36" y="100" fill="#334155" font-size="12.5" class="mono">    nombre : VARCHAR(120)</text>
+      <text x="36" y="122" fill="#1E3A8A" font-size="12.5" class="mono">UK  email : VARCHAR(150)</text>
+      <text x="36" y="144" fill="#334155" font-size="12.5" class="mono">    password_hash : TEXT</text>
+      <text x="36" y="166" fill="#334155" font-size="12.5" class="mono">    rol : VARCHAR(20)</text>
+      <text x="36" y="188" fill="#334155" font-size="12.5" class="mono">    activo : BOOLEAN</text>
+      <text x="36" y="210" fill="#334155" font-size="12.5" class="mono">    creado_en : TIMESTAMP</text>
+
+      <!-- DOCUMENTOS -->
+      <rect x="430" y="20" width="360" height="324" rx="10" fill="#FFFFFF" stroke="#1E40AF" stroke-width="2"/>
+      <path d="M430 30 Q430 20 440 20 L780 20 Q790 20 790 30 L790 56 L430 56 Z" fill="#1E40AF"/>
+      <text x="446" y="43" fill="#FFFFFF" font-size="15" font-weight="700">DOCUMENTOS</text>
+      <text x="446" y="78" fill="#1E3A8A" font-size="12.5" class="mono" font-weight="600">PK  id : SERIAL</text>
+      <text x="446" y="100" fill="#334155" font-size="12.5" class="mono">    titulo : VARCHAR(200)</text>
+      <text x="446" y="122" fill="#334155" font-size="12.5" class="mono">    nombre_archivo : VARCHAR(255)</text>
+      <text x="446" y="144" fill="#334155" font-size="12.5" class="mono">    ruta_almacenamiento : TEXT</text>
+      <text x="446" y="166" fill="#334155" font-size="12.5" class="mono">    tipo_mime : VARCHAR(100)</text>
+      <text x="446" y="188" fill="#334155" font-size="12.5" class="mono">    tamano_bytes : BIGINT</text>
+      <text x="446" y="210" fill="#047857" font-size="12.5" class="mono" font-weight="600">IDX texto_extraido : TEXT (GIN)</text>
+      <text x="446" y="232" fill="#334155" font-size="12.5" class="mono">    estado : VARCHAR(20)</text>
+      <text x="446" y="254" fill="#1E3A8A" font-size="12.5" class="mono" font-weight="600">FK  usuario_id -&gt; USUARIOS(id)</text>
+      <text x="446" y="276" fill="#1E3A8A" font-size="12.5" class="mono" font-weight="600">FK  categoria_id -&gt; CATEGORIAS(id)</text>
+      <text x="446" y="298" fill="#334155" font-size="12.5" class="mono">    creado_en : TIMESTAMP</text>
+      <text x="446" y="320" fill="#334155" font-size="12.5" class="mono">    actualizado_en : TIMESTAMP</text>
+
+      <!-- CATEGORIAS -->
+      <rect x="890" y="20" width="310" height="172" rx="10" fill="#FFFFFF" stroke="#3B82F6" stroke-width="2"/>
+      <path d="M890 30 Q890 20 900 20 L1190 20 Q1200 20 1200 30 L1200 56 L890 56 Z" fill="#3B82F6"/>
+      <text x="906" y="43" fill="#FFFFFF" font-size="15" font-weight="700">CATEGORIAS</text>
+      <text x="906" y="78" fill="#1E3A8A" font-size="12.5" class="mono" font-weight="600">PK  id : SERIAL</text>
+      <text x="906" y="100" fill="#1E3A8A" font-size="12.5" class="mono">UK  nombre : VARCHAR(100)</text>
+      <text x="906" y="122" fill="#334155" font-size="12.5" class="mono">    descripcion : TEXT</text>
+      <text x="906" y="144" fill="#334155" font-size="12.5" class="mono">    activa : BOOLEAN</text>
+      <text x="906" y="166" fill="#334155" font-size="12.5" class="mono">    creado_en : TIMESTAMP</text>
+
+      <!-- HISTORIAL_CONSULTAS -->
+      <rect x="20" y="340" width="330" height="172" rx="10" fill="#FFFFFF" stroke="#475569" stroke-width="2"/>
+      <path d="M20 350 Q20 340 30 340 L340 340 Q350 340 350 350 L350 376 L20 376 Z" fill="#475569"/>
+      <text x="36" y="363" fill="#FFFFFF" font-size="15" font-weight="700">HISTORIAL_CONSULTAS</text>
+      <text x="36" y="398" fill="#1E3A8A" font-size="12.5" class="mono" font-weight="600">PK  id : SERIAL</text>
+      <text x="36" y="420" fill="#1E3A8A" font-size="12.5" class="mono" font-weight="600">FK  usuario_id -&gt; USUARIOS(id)</text>
+      <text x="36" y="442" fill="#334155" font-size="12.5" class="mono">    termino_busqueda : VARCHAR(255)</text>
+      <text x="36" y="464" fill="#334155" font-size="12.5" class="mono">    resultados_encontrados : INT</text>
+      <text x="36" y="486" fill="#334155" font-size="12.5" class="mono">    fecha_consulta : TIMESTAMP</text>
+
+      <!-- ANALISIS_IA -->
+      <rect x="850" y="340" width="350" height="216" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+      <path d="M850 350 Q850 340 860 340 L1190 340 Q1200 340 1200 350 L1200 376 L850 376 Z" fill="#D97706"/>
+      <text x="866" y="363" fill="#FFFFFF" font-size="15" font-weight="700">ANALISIS_IA</text>
+      <text x="866" y="398" fill="#92400E" font-size="12.5" class="mono" font-weight="600">PK  id : SERIAL</text>
+      <text x="866" y="420" fill="#92400E" font-size="12.5" class="mono" font-weight="600">FK  documento_id -&gt; DOCUMENTOS(id)</text>
+      <text x="866" y="442" fill="#334155" font-size="12.5" class="mono">    resumen : TEXT</text>
+      <text x="866" y="464" fill="#334155" font-size="12.5" class="mono">    palabras_clave : TEXT[]</text>
+      <text x="866" y="486" fill="#334155" font-size="12.5" class="mono">    categoria_sugerida : VARCHAR(100)</text>
+      <text x="866" y="508" fill="#334155" font-size="12.5" class="mono">    puntaje_calidad : NUMERIC(5,2)</text>
+      <text x="866" y="530" fill="#334155" font-size="12.5" class="mono">    generado_en : TIMESTAMP</text>
+
+      <!-- Relations -->
+      <line x1="330" y1="120" x2="424" y2="120" stroke="#1E40AF" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+      <text x="342" y="108" fill="#1E40AF" font-size="12" font-weight="700">1 : N sube</text>
+
+      <line x1="890" y1="120" x2="796" y2="120" stroke="#1E40AF" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+      <text x="802" y="108" fill="#1E40AF" font-size="12" font-weight="700">1 : N clasifica</text>
+
+      <line x1="175" y1="236" x2="175" y2="334" stroke="#475569" stroke-width="2.5" marker-end="url(#arrowSlate)"/>
+      <text x="186" y="294" fill="#475569" font-size="12" font-weight="700">1 : N realiza</text>
+
+      <polyline points="610,344 610,450 844,450" fill="none" stroke="#D97706" stroke-width="2.5" marker-end="url(#arrowAmber)"/>
+      <text x="625" y="438" fill="#B45309" font-size="12" font-weight="700">1 : 0..1 posee análisis IA</text>
+    </svg>
+  </div>
+
+  <!-- DIAGRAMA 2: ARQUITECTURA -->
+  <div id="arch-board" class="board">
+    <h1>Arquitectura en Capas — Python / FastAPI / PostgreSQL</h1>
+    <p class="sub">Flujo de datos desacoplado entre Frontend Web Responsive, API REST con seguridad JWT, Motor IA y PostgreSQL</p>
+    <svg width="1224" height="440" viewBox="0 0 1224 440" xmlns="http://www.w3.org/2000/svg">
+      <!-- Capa 1 -->
+      <rect x="20" y="20" width="290" height="390" rx="12" fill="#EFF6FF" stroke="#93C5FD" stroke-width="2"/>
+      <text x="40" y="54" fill="#1E40AF" font-size="16" font-weight="700">1. Cliente Web (UI/UX)</text>
+      <rect x="40" y="76" width="250" height="46" rx="8" fill="#FFFFFF" stroke="#DBEAFE"/><text x="54" y="104" fill="#1E293B" font-size="13">Dashboard Analítico (Power BI)</text>
+      <rect x="40" y="136" width="250" height="46" rx="8" fill="#FFFFFF" stroke="#DBEAFE"/><text x="54" y="164" fill="#1E293B" font-size="13">Carga PDF / DOCX / TXT</text>
+      <rect x="40" y="196" width="250" height="46" rx="8" fill="#FFFFFF" stroke="#DBEAFE"/><text x="54" y="224" fill="#1E293B" font-size="13">Búsqueda Inteligente + Snippets</text>
+      <rect x="40" y="256" width="250" height="46" rx="8" fill="#FFFFFF" stroke="#DBEAFE"/><text x="54" y="284" fill="#1E293B" font-size="13">Categorías y Usuarios (RBAC)</text>
+      <rect x="40" y="316" width="250" height="46" rx="8" fill="#FFFFFF" stroke="#DBEAFE"/><text x="54" y="344" fill="#1E293B" font-size="13">Autenticación JWT (Login)</text>
+
+      <!-- Capa 2 -->
+      <rect x="380" y="20" width="380" height="390" rx="12" fill="#FFFFFF" stroke="#1E40AF" stroke-width="2"/>
+      <text x="400" y="54" fill="#1E3A8A" font-size="16" font-weight="700">2. Backend API REST (FastAPI)</text>
+      <rect x="400" y="76" width="340" height="46" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/><text x="414" y="104" fill="#1E293B" font-size="13">Routers: /auth · /documentos · /categorias</text>
+      <rect x="400" y="136" width="340" height="46" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/><text x="414" y="164" fill="#1E293B" font-size="13">Validación Pydantic v2 + Seguridad OAuth2/JWT</text>
+      <rect x="400" y="196" width="340" height="46" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/><text x="414" y="224" fill="#1E293B" font-size="13">Servicio Extractor (pypdf / python-docx)</text>
+      <rect x="400" y="256" width="340" height="46" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/><text x="414" y="284" fill="#1E293B" font-size="13">Servicio IA (Resumen + Etiquetas + Calidad)</text>
+      <rect x="400" y="316" width="340" height="46" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/><text x="414" y="344" fill="#1E293B" font-size="13">Swagger OpenAPI (/docs) + Pruebas Pytest</text>
+
+      <!-- Capa 3 -->
+      <rect x="830" y="20" width="370" height="180" rx="12" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="2"/>
+      <text x="850" y="54" fill="#047857" font-size="16" font-weight="700">3. Persistencia (PostgreSQL)</text>
+      <rect x="850" y="74" width="330" height="46" rx="8" fill="#FFFFFF" stroke="#A7F3D0"/><text x="864" y="102" fill="#1E293B" font-size="13">Tablas Relacionales + SQLAlchemy / Alembic</text>
+      <rect x="850" y="132" width="330" height="46" rx="8" fill="#FFFFFF" stroke="#A7F3D0"/><text x="864" y="160" fill="#1E293B" font-size="13">Índices GIN Full-Text Search (texto_extraido)</text>
+
+      <!-- Capa 4 -->
+      <rect x="830" y="230" width="370" height="180" rx="12" fill="#FFFBEB" stroke="#FCD34D" stroke-width="2"/>
+      <text x="850" y="264" fill="#B45309" font-size="16" font-weight="700">4. Almacenamiento y Motor IA</text>
+      <rect x="850" y="284" width="330" height="46" rx="8" fill="#FFFFFF" stroke="#FDE68A"/><text x="864" y="312" fill="#1E293B" font-size="13">Storage Seguro (Archivos Validados MIME)</text>
+      <rect x="850" y="342" width="330" height="46" rx="8" fill="#FFFFFF" stroke="#FDE68A"/><text x="864" y="370" fill="#1E293B" font-size="13">Proveedor LLM (Gemini API) — Resúmenes</text>
+
+      <!-- Arrows -->
+      <line x1="310" y1="215" x2="374" y2="215" stroke="#1E40AF" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+      <text x="315" y="203" fill="#1E40AF" font-size="11.5" font-weight="700">REST/JSON</text>
+
+      <line x1="760" y1="115" x2="824" y2="115" stroke="#047857" stroke-width="2.5"/>
+      <text x="768" y="103" fill="#047857" font-size="11.5" font-weight="700">SQL/ORM</text>
+
+      <line x1="760" y1="320" x2="824" y2="320" stroke="#B45309" stroke-width="2.5"/>
+      <text x="768" y="308" fill="#B45309" font-size="11.5" font-weight="700">IA / Files</text>
+    </svg>
+  </div>
+</body>
+</html>
