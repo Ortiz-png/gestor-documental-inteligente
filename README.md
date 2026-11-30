@@ -75,11 +75,17 @@ Sistema web para el **almacenamiento, clasificación y consulta inteligente de d
 ## Estructura de Documentación (Semana 1)
 
 ```text
-docs/semana-1/
-├── 01-SRS-requisitos.md                 # Documento de Requisitos del Software (SRS)
-├── 02-product-backlog-historias.md      # Product Backlog e Historias de Usuario
-├── 03-modelo-er-y-uml.md                # MER (PostgreSQL), Casos de Uso y Clases UML
-├── 04-registro-prompts-ia.md            # Bitácora de prompts usados con IA
-├── prompt-base-gestor-documental.md     # Prompt base para refinar en Prompt Cowboy
-└── fuente-notebooklm.md                 # Fuente consolidada para cargar en NotebookLM
+docs/
+├── referencias/
+│   └── prompt-referencia-auditor.md           # Plantilla de prompt de referencia
+└── semana-1/
+    ├── SRS_Gestor_Documental_Inteligente.docx # Documento SRS oficial en Word (28 HU)
+    ├── 01-SRS-requisitos.md                   # Requisitos del Software (SRS en Markdown)
+    ├── 02-product-backlog-historias.md        # Product Backlog con 28 Historias de Usuario
+    ├── 03-modelo-er-y-uml.md                  # MER (PostgreSQL), Casos de Uso y Clases UML
+    ├── 04-registro-prompts-ia.md              # Bitácora de prompts usados con IA
+    ├── 05-prompt-optimizado-promptcowboy.md   # Prompt refinado en Prompt Cowboy
+    ├── 06-prompt-base-gestor-documental.md    # Prompt base adaptado al proyecto
+    └── 07-fuente-notebooklm.md                # Fuente consolidada para NotebookLM
 ```
+

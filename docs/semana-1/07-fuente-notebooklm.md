@@ -37,3 +37,4 @@
 - Modelo Entidad-Relación (PostgreSQL) y Diagramas UML (Casos de Uso y Clases)
 - Prototipo visual de interfaces con IA (Prompt Cowboy → Stitch)
 - Repositorio GitHub privado con ramas `main`, `QA` y `develop`, y registro de prompts utilizados.
+
