@@ -31,3 +31,7 @@ backend/storage/
 backend/*.db
 backend/*.sqlite3
 
+
+node_modules/
+
+frontend/dist/
