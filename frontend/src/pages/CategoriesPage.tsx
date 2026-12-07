@@ -38,10 +38,7 @@ export function CategoriesPage({ categories, onChanged }: { categories: Categori
   return (
     <div className="space-y-7">
       <header>
-        <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-accent-teal dark:text-accent-teal-soft">
-          Taxonomía Corporativa
-        </p>
-        <h1 className="mt-1.5 text-3xl font-extrabold tracking-tight">Categorías Documentales</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">Categorías Documentales</h1>
         <p className="mt-1 text-[15px] text-[#57606A] dark:text-[#8B949E]">
           Organiza el archivo y alimenta la sugerencia automática de clasificación del motor de IA.
         </p>

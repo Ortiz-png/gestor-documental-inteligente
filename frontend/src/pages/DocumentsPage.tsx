@@ -57,10 +57,7 @@ export function DocumentsPage({ documents, categories, onOpenDoc, onOpenUpload, 
     <div className="space-y-7">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-accent-teal dark:text-accent-teal-soft">
-            Repositorio Documental
-          </p>
-          <h1 className="mt-1.5 text-3xl font-extrabold tracking-tight">Biblioteca de Documentos</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight">Biblioteca de Documentos</h1>
           <p className="mt-1 text-[15px] text-[#57606A] dark:text-[#8B949E]">
             Mostrando <strong className="font-semibold text-[#1C2128] dark:text-[#E6EDF3]">{filtered.length}</strong> de {documents.length} documentos indexados.
           </p>

@@ -53,10 +53,7 @@ export function SearchPage({ categories, onOpenDoc }: Props) {
   return (
     <div className="space-y-7">
       <header>
-        <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-accent-teal dark:text-accent-teal-soft">
-          PostgreSQL Full-Text Search (GIN)
-        </p>
-        <h1 className="mt-1.5 text-3xl font-extrabold tracking-tight">Búsqueda Inteligente</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">Búsqueda Inteligente</h1>
         <p className="mt-1 text-[15px] text-[#57606A] dark:text-[#8B949E]">
           Consulta dentro del contenido completo de tus documentos con snippets resaltados y ranking por relevancia.
         </p>

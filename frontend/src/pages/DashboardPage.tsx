@@ -1,4 +1,5 @@
 import { ArrowUpRight, Command, FileText, FolderKanban, Gauge, Sparkles, Upload } from 'lucide-react';
+import { useState, type MouseEvent } from 'react';
 import {
   Area,
   AreaChart,
@@ -73,6 +74,14 @@ export function DashboardPage({ metrics, documents, onOpenDoc, onOpenUpload, onO
   const { user } = useAuth();
   const { theme } = useTheme();
   const isDark = theme === 'dark';
+  const [barPointer, setBarPointer] = useState<{ x: number; y: number } | undefined>(undefined);
+
+  const handleBarMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = Math.min(Math.max(e.clientX - rect.left + 14, 12), Math.max(12, rect.width - 175));
+    const y = Math.max(8, e.clientY - rect.top - 78);
+    setBarPointer({ x, y });
+  };
 
   const kpis = [
     { label: 'Documentos totales', value: metrics?.total_documentos ?? 0, hint: 'Repositorio activo', icon: FileText },
@@ -89,10 +98,7 @@ export function DashboardPage({ metrics, documents, onOpenDoc, onOpenUpload, onO
     <div className="space-y-8">
       <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-accent-teal dark:text-accent-teal-soft">
-            Panel Analítico · Python + FastAPI + PostgreSQL 18
-          </p>
-          <h1 className="mt-1.5 text-3xl font-extrabold tracking-tight sm:text-4xl">
+          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
             Hola, {user?.nombre.split(' ')[0] ?? 'Usuario'}
           </h1>
           <p className="mt-1.5 text-[15px] text-[#57606A] dark:text-[#8B949E]">
@@ -156,14 +162,18 @@ export function DashboardPage({ metrics, documents, onOpenDoc, onOpenUpload, onO
             </div>
           </div>
 
-          <div className="h-72 w-full">
+          <div
+            className="h-72 w-full"
+            onMouseMove={handleBarMouseMove}
+            onMouseLeave={() => setBarPointer(undefined)}
+          >
             <ResponsiveContainer width="100%" height="100%">
               {trend.length <= 2 ? (
                 <BarChart data={trend} margin={{ top: 10, right: 16, left: -12, bottom: 0 }} barGap={10} barCategoryGap="30%">
                   <CartesianGrid strokeDasharray="3 3" stroke={isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'} vertical={false} />
                   <XAxis dataKey="periodo" tick={{ fill: isDark ? '#8B949E' : '#57606A', fontSize: 12 }} axisLine={false} tickLine={false} />
                   <YAxis allowDecimals={false} tick={{ fill: isDark ? '#8B949E' : '#57606A', fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <Tooltip content={<ChartTooltip isDark={isDark} />} cursor={barCursor} />
+                  <Tooltip content={<ChartTooltip isDark={isDark} />} cursor={barCursor} position={barPointer} />
                   <Bar dataKey="cargados" name="Cargados" fill="#0F766E" radius={[8, 8, 0, 0]} maxBarSize={52} />
                   <Bar dataKey="resumidos" name="Resumidos IA" fill="#4338CA" radius={[8, 8, 0, 0]} maxBarSize={52} />
                 </BarChart>

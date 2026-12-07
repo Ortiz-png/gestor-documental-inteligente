@@ -45,10 +45,7 @@ export function UsersPage() {
   return (
     <div className="space-y-7">
       <header>
-        <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-accent-teal dark:text-accent-teal-soft">
-          Seguridad RBAC · Protección de último administrador
-        </p>
-        <h1 className="mt-1.5 text-3xl font-extrabold tracking-tight">Usuarios y Roles</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">Usuarios y Roles</h1>
         <p className="mt-1 text-[15px] text-[#57606A] dark:text-[#8B949E]">
           Controla permisos de acceso y vigencia de cuentas en el sistema.
         </p>

@@ -1,10 +1,10 @@
-import { Menu, Search, Sparkles } from 'lucide-react';
+import { Menu, Moon, Search, Sun } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Toaster, toast } from 'sonner';
 import { api } from './api/client';
 import { CommandPalette } from './components/CommandPalette';
 import { DocumentDrawer } from './components/DocumentDrawer';
-import { Sidebar } from './components/Sidebar';
+import { BrandLogo, Sidebar } from './components/Sidebar';
 import { UploadModal } from './components/UploadModal';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
@@ -18,7 +18,7 @@ import type { AppView, CategoriaOut, DashboardMetricasOut, DocumentoOut } from '
 
 function Shell() {
   const { user, loading } = useAuth();
-  const { theme } = useTheme();
+  const { theme, toggleTheme } = useTheme();
   const [view, setView] = useState<AppView>('dashboard');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -73,17 +73,59 @@ function Shell() {
         onCloseMobile={() => setMobileOpen(false)}
       />
 
-      <div className="sticky top-0 z-20 flex items-center justify-between border-b border-paper-border bg-paper-surface/90 px-4 py-3 backdrop-blur-md dark:border-white/[0.08] dark:bg-slatex-surface/90 lg:hidden">
-        <button type="button" onClick={() => setMobileOpen(true)} aria-label="Menú" className="rounded-lg p-1.5">
-          <Menu className="h-5 w-5" />
-        </button>
-        <div className="flex items-center gap-2 font-bold text-sm">
-          <Sparkles className="h-4 w-4 text-accent-teal" /> DocuMind IA
+      {/* Barra superior responsiva con selector cómodo de tema */}
+      <header className="sticky top-0 z-20 border-b border-paper-border bg-paper-surface/90 backdrop-blur-md dark:border-white/[0.08] dark:bg-slatex-surface/90 lg:pl-64 xl:pl-72">
+        <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between px-4 py-3 sm:px-6 lg:px-10">
+          <div className="flex items-center gap-3 lg:hidden">
+            <button type="button" onClick={() => setMobileOpen(true)} aria-label="Menú" className="rounded-lg p-1.5">
+              <Menu className="h-5 w-5" />
+            </button>
+            <BrandLogo compact />
+          </div>
+
+          <div className="hidden lg:block" />
+
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="Buscar"
+              className="rounded-xl border border-paper-border bg-paper-bg p-2 text-[#57606A] dark:border-white/10 dark:bg-slatex-bg dark:text-[#8B949E] lg:hidden"
+            >
+              <Search className="h-4 w-4" />
+            </button>
+
+            <button
+              type="button"
+              data-testid="theme-toggle"
+              onClick={toggleTheme}
+              aria-label="Alternar modo claro u oscuro"
+              className="inline-flex items-center gap-1 rounded-xl border border-paper-border bg-paper-bg p-1 text-xs font-semibold transition hover:border-accent-teal/50 dark:border-white/10 dark:bg-slatex-bg"
+            >
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition ${
+                  theme === 'dark'
+                    ? 'bg-slatex-elevated text-white shadow-xs'
+                    : 'text-[#57606A]'
+                }`}
+              >
+                <Moon className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Oscuro</span>
+              </span>
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition ${
+                  theme === 'light'
+                    ? 'bg-paper-surface text-[#1C2128] shadow-xs'
+                    : 'text-[#8B949E]'
+                }`}
+              >
+                <Sun className="h-3.5 w-3.5 text-amber-500" />
+                <span className="hidden sm:inline">Claro</span>
+              </span>
+            </button>
+          </div>
         </div>
-        <button type="button" onClick={() => setPaletteOpen(true)} aria-label="Buscar" className="rounded-lg p-1.5">
-          <Search className="h-4 w-4" />
-        </button>
-      </div>
+      </header>
 
       <main className="lg:pl-64 xl:pl-72">
         <div className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-10 lg:py-9">
