@@ -133,7 +133,7 @@ export function Sidebar({
               type="button"
               data-testid={`nav-${item.id}`}
               onClick={() => handleNav(item.id)}
-              className={`relative flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+              className={`relative flex w-full items-center justify-between rounded-xl px-3.5 py-3 text-[15px] font-medium transition-colors ${
                 active
                   ? 'text-accent-teal dark:text-accent-teal-soft'
                   : 'text-[#57606A] hover:bg-paper-elevated hover:text-[#1C2128] dark:text-[#8B949E] dark:hover:bg-white/[0.04] dark:hover:text-[#E6EDF3]'
@@ -210,7 +210,7 @@ export function Sidebar({
 
   return (
     <>
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block lg:w-64">{body}</aside>
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block lg:w-64 xl:w-72">{body}</aside>
       <AnimatePresence>
         {mobileOpen && (
           <motion.div

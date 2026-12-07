@@ -5,7 +5,16 @@
 @layer base {
   html {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
+
+  body {
+    overflow-x: hidden;
+  }
+
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
@@ -14,8 +23,8 @@
 mark.search-mark {
   background: rgba(15, 118, 110, 0.2);
   color: inherit;
-  padding: 0.05rem 0.25rem;
-  border-radius: 0.25rem;
+  padding: 0.08rem 0.3rem;
+  border-radius: 0.3rem;
   font-weight: 600;
 }
 
@@ -25,11 +34,11 @@ mark.search-mark {
 }
 
 [cmdk-group-heading] {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
-  padding: 0.5rem 0.75rem 0.35rem;
+  padding: 0.6rem 0.85rem 0.35rem;
   color: #57606a;
 }
 
@@ -41,9 +50,9 @@ mark.search-mark {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.6rem 0.75rem;
-  border-radius: 0.625rem;
-  font-size: 0.875rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 0.75rem;
+  font-size: 0.9375rem;
   cursor: pointer;
 }
 

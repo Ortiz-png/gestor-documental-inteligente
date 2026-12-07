@@ -85,8 +85,8 @@ function Shell() {
         </button>
       </div>
 
-      <main className="lg:pl-64">
-        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      <main className="lg:pl-64 xl:pl-72">
+        <div className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-10 lg:py-9">
           {view === 'dashboard' && (
             <DashboardPage
               metrics={metrics}

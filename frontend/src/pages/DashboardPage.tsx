@@ -2,6 +2,8 @@ import { ArrowUpRight, Command, FileText, FolderKanban, Gauge, Sparkles, Upload 
 import {
   Area,
   AreaChart,
+  Bar,
+  BarChart,
   CartesianGrid,
   Cell,
   Pie,
@@ -39,99 +41,124 @@ export function DashboardPage({ metrics, documents, onOpenDoc, onOpenUpload, onO
     { label: 'Calidad promedio IA', value: (metrics?.calidad_promedio ?? 0).toFixed(1), suffix: '/100', hint: 'Legibilidad documental', icon: Gauge },
   ];
 
+  const trend = metrics?.tendencia_semanal ?? [];
   const tooltipStyle = {
     backgroundColor: isDark ? '#161D26' : '#FCFBF8',
-    border: isDark ? '1px solid rgba(255,255,255,0.1)' : '1px solid #E5E2D9',
+    border: isDark ? '1px solid rgba(255,255,255,0.12)' : '1px solid #E5E2D9',
     borderRadius: '12px',
-    fontSize: '12px',
+    fontSize: '13px',
     color: isDark ? '#E6EDF3' : '#1C2128',
   };
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-8">
+      <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-teal dark:text-accent-teal-soft">
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-accent-teal dark:text-accent-teal-soft">
             Panel Analítico · Python + FastAPI + PostgreSQL 18
           </p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">
+          <h1 className="mt-1.5 text-3xl font-extrabold tracking-tight sm:text-4xl">
             Hola, {user?.nombre.split(' ')[0] ?? 'Usuario'}
           </h1>
-          <p className="mt-1 text-sm text-[#57606A] dark:text-[#8B949E]">
-            Supervisa métricas de ingesta, calidad IA y accede al inspector documental en un clic.
+          <p className="mt-1.5 text-[15px] text-[#57606A] dark:text-[#8B949E]">
+            Supervisa la actividad documental, calidad IA y abre cualquier archivo en un clic.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-3">
           <button
             type="button"
             onClick={onOpenPalette}
-            className="inline-flex items-center gap-2 rounded-xl border border-paper-border bg-paper-surface px-3.5 py-2 text-xs font-semibold dark:border-white/10 dark:bg-slatex-surface"
+            className="inline-flex items-center gap-2 rounded-xl border border-paper-border bg-paper-surface px-4 py-2.5 text-sm font-semibold transition hover:border-accent-teal/50 dark:border-white/10 dark:bg-slatex-surface"
           >
-            <Command className="h-3.5 w-3.5 text-accent-teal" /> Paleta <kbd className="font-mono text-[10px] opacity-70">Ctrl+K</kbd>
+            <Command className="h-4 w-4 text-accent-teal" /> Paleta <kbd className="font-mono text-xs opacity-70">Ctrl+K</kbd>
           </button>
           <button
             type="button"
             onClick={onOpenUpload}
-            className="inline-flex items-center gap-2 rounded-xl bg-accent-teal px-4 py-2 text-xs font-semibold text-white hover:bg-[#0D655E]"
+            className="inline-flex items-center gap-2 rounded-xl bg-accent-teal px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0D655E]"
           >
-            <Upload className="h-3.5 w-3.5" /> Subir documento
+            <Upload className="h-4 w-4" /> Subir documento
           </button>
         </div>
       </header>
 
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {/* 4 KPI Cards amplias y legibles */}
+      <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {kpis.map((k) => {
           const Icon = k.icon;
           return (
             <div
               key={k.label}
-              className="rounded-2xl border border-paper-border bg-paper-surface p-5 dark:border-white/[0.08] dark:bg-slatex-surface"
+              className="rounded-2xl border border-paper-border bg-paper-surface p-6 dark:border-white/[0.08] dark:bg-slatex-surface"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#57606A] dark:text-[#8B949E]">{k.label}</span>
-                <Icon className="h-4 w-4 text-accent-teal dark:text-accent-teal-soft" />
+                <span className="text-sm font-semibold text-[#57606A] dark:text-[#8B949E]">{k.label}</span>
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-teal/12 text-accent-teal dark:text-accent-teal-soft">
+                  <Icon className="h-5 w-5" />
+                </div>
               </div>
-              <div className="mt-3 flex items-baseline gap-1.5">
-                <span className="font-mono text-3xl font-bold tabular-nums">{k.value}</span>
-                {k.suffix && <span className="font-mono text-xs text-accent-teal dark:text-accent-teal-soft">{k.suffix}</span>}
+              <div className="mt-4 flex items-baseline gap-2">
+                <span className="font-mono text-4xl font-bold tabular-nums">{k.value}</span>
+                {k.suffix && <span className="font-mono text-sm font-semibold text-accent-teal dark:text-accent-teal-soft">{k.suffix}</span>}
               </div>
-              <p className="mt-1 text-xs text-[#57606A] dark:text-[#8B949E]">{k.hint}</p>
+              <p className="mt-2 text-sm text-[#57606A] dark:text-[#8B949E]">{k.hint}</p>
             </div>
           );
         })}
       </section>
 
-      <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="rounded-2xl border border-paper-border bg-paper-surface p-5 dark:border-white/[0.08] dark:bg-slatex-surface lg:col-span-8">
-          <h2 className="text-sm font-bold">Actividad de ingesta y análisis IA</h2>
-          <p className="mb-4 text-xs text-[#57606A] dark:text-[#8B949E]">Documentos cargados vs resumidos</p>
-          <div className="h-60 w-full">
+      {/* Gráficas equilibradas */}
+      <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="rounded-2xl border border-paper-border bg-paper-surface p-6 dark:border-white/[0.08] dark:bg-slatex-surface lg:col-span-7 xl:col-span-8">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-bold">Actividad de ingesta y análisis IA</h2>
+              <p className="text-sm text-[#57606A] dark:text-[#8B949E]">Documentos cargados frente a procesados con IA</p>
+            </div>
+            <div className="flex items-center gap-4 text-xs text-[#57606A] dark:text-[#8B949E]">
+              <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-accent-teal" /> Cargados</span>
+              <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-accent-indigo" /> Resumidos IA</span>
+            </div>
+          </div>
+
+          <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={metrics?.tendencia_semanal ?? []} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="gTeal" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0F766E" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#0F766E" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke={isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'} vertical={false} />
-                <XAxis dataKey="periodo" tick={{ fill: isDark ? '#8B949E' : '#57606A', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis allowDecimals={false} tick={{ fill: isDark ? '#8B949E' : '#57606A', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={tooltipStyle} />
-                <Area type="monotone" dataKey="cargados" name="Cargados" stroke="#0F766E" strokeWidth={2.2} fill="url(#gTeal)" />
-                <Area type="monotone" dataKey="resumidos" name="Resumidos IA" stroke="#4338CA" strokeWidth={2} fillOpacity={0} />
-              </AreaChart>
+              {trend.length <= 2 ? (
+                <BarChart data={trend} margin={{ top: 10, right: 16, left: -12, bottom: 0 }} barGap={12}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'} vertical={false} />
+                  <XAxis dataKey="periodo" tick={{ fill: isDark ? '#8B949E' : '#57606A', fontSize: 12 }} axisLine={false} tickLine={false} />
+                  <YAxis allowDecimals={false} tick={{ fill: isDark ? '#8B949E' : '#57606A', fontSize: 12 }} axisLine={false} tickLine={false} />
+                  <Tooltip contentStyle={tooltipStyle} />
+                  <Bar dataKey="cargados" name="Cargados" fill="#0F766E" radius={[8, 8, 0, 0]} maxBarSize={56} />
+                  <Bar dataKey="resumidos" name="Resumidos IA" fill="#4338CA" radius={[8, 8, 0, 0]} maxBarSize={56} />
+                </BarChart>
+              ) : (
+                <AreaChart data={trend} margin={{ top: 10, right: 16, left: -12, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="gTeal" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#0F766E" stopOpacity={0.35} />
+                      <stop offset="95%" stopColor="#0F766E" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke={isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'} vertical={false} />
+                  <XAxis dataKey="periodo" tick={{ fill: isDark ? '#8B949E' : '#57606A', fontSize: 12 }} axisLine={false} tickLine={false} />
+                  <YAxis allowDecimals={false} tick={{ fill: isDark ? '#8B949E' : '#57606A', fontSize: 12 }} axisLine={false} tickLine={false} />
+                  <Tooltip contentStyle={tooltipStyle} />
+                  <Area type="monotone" dataKey="cargados" name="Cargados" stroke="#0F766E" strokeWidth={2.4} fill="url(#gTeal)" />
+                  <Area type="monotone" dataKey="resumidos" name="Resumidos IA" stroke="#4338CA" strokeWidth={2.2} fillOpacity={0} />
+                </AreaChart>
+              )}
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-paper-border bg-paper-surface p-5 dark:border-white/[0.08] dark:bg-slatex-surface lg:col-span-4">
-          <h2 className="text-sm font-bold">Distribución por categoría</h2>
-          <p className="mb-3 text-xs text-[#57606A] dark:text-[#8B949E]">Archivo corporativo</p>
-          <div className="h-44 w-full">
+        <div className="rounded-2xl border border-paper-border bg-paper-surface p-6 dark:border-white/[0.08] dark:bg-slatex-surface lg:col-span-5 xl:col-span-4">
+          <h2 className="text-base font-bold">Distribución por categoría</h2>
+          <p className="mb-4 text-sm text-[#57606A] dark:text-[#8B949E]">Proporción del archivo corporativo</p>
+          <div className="h-52 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
-                <Pie data={metrics?.distribucion_categorias ?? []} dataKey="cantidad" nameKey="categoria" innerRadius={46} outerRadius={70} paddingAngle={3} stroke="none">
+                <Pie data={metrics?.distribucion_categorias ?? []} dataKey="cantidad" nameKey="categoria" innerRadius={54} outerRadius={82} paddingAngle={3} stroke="none">
                   {(metrics?.distribucion_categorias ?? []).map((e, i) => (
                     <Cell key={e.categoria} fill={COLORS[i % COLORS.length]} />
                   ))}
@@ -140,50 +167,83 @@ export function DashboardPage({ metrics, documents, onOpenDoc, onOpenUpload, onO
               </PieChart>
             </ResponsiveContainer>
           </div>
-          <div className="mt-2 space-y-1.5">
+          <div className="mt-3 space-y-2.5">
             {(metrics?.distribucion_categorias ?? []).map((c, i) => (
-              <div key={c.categoria} className="flex items-center justify-between text-xs">
-                <span className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: COLORS[i % COLORS.length] }} />
+              <div key={c.categoria} className="flex items-center justify-between text-sm">
+                <span className="flex items-center gap-2.5 font-medium">
+                  <span className="h-3 w-3 rounded-full" style={{ backgroundColor: COLORS[i % COLORS.length] }} />
                   {c.categoria}
                 </span>
-                <span className="font-mono tabular-nums text-[#57606A] dark:text-[#8B949E]">{c.cantidad} ({c.porcentaje}%)</span>
+                <span className="font-mono text-xs tabular-nums text-[#57606A] dark:text-[#8B949E]">{c.cantidad} ({c.porcentaje}%)</span>
               </div>
             ))}
           </div>
         </div>
       </section>
 
+      {/* Documentos recientes: tabla en desktop, tarjetas en móvil */}
       <section className="rounded-2xl border border-paper-border bg-paper-surface dark:border-white/[0.08] dark:bg-slatex-surface">
-        <div className="flex items-center justify-between border-b border-paper-border px-5 py-4 dark:border-white/[0.08]">
-          <h2 className="text-sm font-bold">Documentos recientes</h2>
-          <button type="button" onClick={onGoDocs} className="inline-flex items-center gap-1 text-xs font-semibold text-accent-teal dark:text-accent-teal-soft">
-            Ver todos <ArrowUpRight className="h-3.5 w-3.5" />
+        <div className="flex items-center justify-between border-b border-paper-border px-6 py-4 dark:border-white/[0.08]">
+          <div>
+            <h2 className="text-base font-bold">Documentos recientes</h2>
+            <p className="text-sm text-[#57606A] dark:text-[#8B949E]">Selecciona un documento para abrir el inspector IA</p>
+          </div>
+          <button type="button" onClick={onGoDocs} className="inline-flex items-center gap-1 text-sm font-semibold text-accent-teal hover:underline dark:text-accent-teal-soft">
+            Ver todos <ArrowUpRight className="h-4 w-4" />
           </button>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+
+        {/* Vista móvil */}
+        <div className="divide-y divide-paper-border/70 dark:divide-white/[0.06] md:hidden">
+          {documents.slice(0, 6).map((d) => {
+            const kind = fileKind(d.tipo_mime, d.nombre_archivo);
+            return (
+              <div key={d.id} onClick={() => onOpenDoc(d.id)} className="cursor-pointer space-y-2 p-4 hover:bg-paper-bg/70 dark:hover:bg-white/[0.03]">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="font-semibold text-[15px] leading-snug">{d.titulo}</p>
+                  <span className={`shrink-0 rounded border px-2 py-0.5 font-mono text-[11px] font-semibold ${fileBadgeClass(kind)}`}>{kind}</span>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#57606A] dark:text-[#8B949E]">
+                  <span>{d.categoria_nombre} · {formatBytes(d.tamano_bytes)}</span>
+                  <span className={`rounded-full border px-2.5 py-0.5 font-semibold ${estadoBadgeClass(d.estado)}`}>{d.estado}</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Vista tablet/desktop */}
+        <div className="hidden overflow-x-auto md:block">
+          <table className="w-full text-left text-[15px]">
+            <thead>
+              <tr className="border-b border-paper-border text-xs font-semibold uppercase tracking-wider text-[#57606A] dark:border-white/[0.06] dark:text-[#8B949E]">
+                <th className="px-6 py-3.5">Documento</th>
+                <th className="px-4 py-3.5">Categoría</th>
+                <th className="px-4 py-3.5">Estado</th>
+                <th className="px-6 py-3.5 text-right">Fecha</th>
+              </tr>
+            </thead>
             <tbody className="divide-y divide-paper-border/70 dark:divide-white/[0.05]">
               {documents.slice(0, 6).map((d) => {
                 const kind = fileKind(d.tipo_mime, d.nombre_archivo);
                 return (
                   <tr key={d.id} onClick={() => onOpenDoc(d.id)} className="cursor-pointer transition hover:bg-paper-bg/80 dark:hover:bg-white/[0.03]">
-                    <td className="px-5 py-3.5">
-                      <div className="flex items-center gap-3">
-                        <span className={`rounded border px-2 py-0.5 font-mono text-[10px] font-semibold ${fileBadgeClass(kind)}`}>{kind}</span>
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-3.5">
+                        <span className={`rounded-md border px-2.5 py-1 font-mono text-xs font-semibold ${fileBadgeClass(kind)}`}>{kind}</span>
                         <div className="min-w-0">
                           <p className="truncate font-semibold">{d.titulo}</p>
-                          <p className="truncate font-mono text-[11px] text-[#57606A] dark:text-[#8B949E]">
+                          <p className="truncate font-mono text-xs text-[#57606A] dark:text-[#8B949E]">
                             {d.nombre_archivo} · {formatBytes(d.tamano_bytes)}
                           </p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-[#57606A] dark:text-[#8B949E]">{d.categoria_nombre}</td>
-                    <td className="px-4 py-3.5">
-                      <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${estadoBadgeClass(d.estado)}`}>{d.estado}</span>
+                    <td className="px-4 py-4 text-sm font-medium text-[#57606A] dark:text-[#C9D1D9]">{d.categoria_nombre}</td>
+                    <td className="px-4 py-4">
+                      <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${estadoBadgeClass(d.estado)}`}>{d.estado}</span>
                     </td>
-                    <td className="px-5 py-3.5 text-right font-mono text-xs tabular-nums text-[#57606A] dark:text-[#8B949E]">{formatDate(d.creado_en)}</td>
+                    <td className="px-6 py-4 text-right font-mono text-xs tabular-nums text-[#57606A] dark:text-[#8B949E]">{formatDate(d.creado_en)}</td>
                   </tr>
                 );
               })}
