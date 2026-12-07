@@ -80,7 +80,7 @@ docs/
 │   ├── Asignacion_Proyectos_ADSO_Ficha_3407799.docx  # Asignación oficial Ficha 3407799
 │   └── prompt-referencia-auditor.md                  # Plantilla de prompt de referencia
 └── semana-1/
-    ├── SRS_Gestor_Documental_Inteligente.docx        # SRS oficial IEEE 830 (28 HU + 4 diagramas + 6 capturas UI/UX)
+    ├── SRS_Gestor_Documental_Inteligente.docx        # SRS oficial IEEE 830 (30 HU, 20 RF, 12 RNF, 5 diagramas + 6 capturas)
     ├── 04-registro-prompts-ia.md                     # Bitácora de prompts y herramientas IA
     ├── 05-prompt-optimizado-promptcowboy.md          # Prompt refinado en Prompt Cowboy
     ├── design-system/                                # Sistema de diseño Enterprise (ui-ux-pro-max)
