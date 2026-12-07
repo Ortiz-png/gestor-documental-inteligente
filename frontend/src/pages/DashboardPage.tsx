@@ -29,6 +29,46 @@ interface Props {
 
 const COLORS = ['#0F766E', '#4338CA', '#B45309', '#64748B', '#059669'];
 
+interface CustomTooltipProps {
+  active?: boolean;
+  label?: string;
+  payload?: Array<{ name?: string; value?: number; color?: string; fill?: string }>;
+  isDark: boolean;
+}
+
+function ChartTooltip({ active, label, payload, isDark }: CustomTooltipProps) {
+  if (!active || !payload || payload.length === 0) return null;
+  return (
+    <div
+      className={`rounded-xl border px-3.5 py-2.5 text-xs shadow-lg ${
+        isDark
+          ? 'border-white/15 bg-[#161D26] text-[#E6EDF3]'
+          : 'border-[#E5E2D9] bg-[#FCFBF8] text-[#1C2128]'
+      }`}
+    >
+      {label && (
+        <p className={`mb-1.5 font-mono text-[11px] font-semibold ${isDark ? 'text-[#8B949E]' : 'text-[#57606A]'}`}>
+          {label}
+        </p>
+      )}
+      <div className="space-y-1">
+        {payload.map((entry, idx) => (
+          <div key={`${entry.name}-${idx}`} className="flex items-center justify-between gap-4">
+            <span className="flex items-center gap-2 font-medium">
+              <span
+                className="h-2.5 w-2.5 shrink-0 rounded-full"
+                style={{ backgroundColor: entry.color || entry.fill || '#0F766E' }}
+              />
+              <span>{entry.name}</span>
+            </span>
+            <span className="font-mono font-bold tabular-nums">{entry.value}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function DashboardPage({ metrics, documents, onOpenDoc, onOpenUpload, onOpenPalette, onGoDocs }: Props) {
   const { user } = useAuth();
   const { theme } = useTheme();
@@ -42,25 +82,7 @@ export function DashboardPage({ metrics, documents, onOpenDoc, onOpenUpload, onO
   ];
 
   const trend = metrics?.tendencia_semanal ?? [];
-  const tooltipStyle = {
-    backgroundColor: isDark ? '#161D26' : '#FCFBF8',
-    border: isDark ? '1px solid rgba(255,255,255,0.14)' : '1px solid #E5E2D9',
-    borderRadius: '12px',
-    fontSize: '13px',
-    color: isDark ? '#E6EDF3' : '#1C2128',
-    boxShadow: isDark ? '0 10px 28px rgba(0,0,0,0.45)' : '0 8px 24px rgba(15,23,42,0.12)',
-  };
-  const tooltipItemStyle = {
-    color: isDark ? '#E6EDF3' : '#1C2128',
-    fontWeight: 600,
-    padding: '2px 0',
-  };
-  const tooltipLabelStyle = {
-    color: isDark ? '#8B949E' : '#57606A',
-    fontWeight: 600,
-    marginBottom: '4px',
-  };
-  const barCursor = { fill: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,118,110,0.08)', radius: 8 };
+  const barCursor = { fill: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(15,118,110,0.07)', radius: 8 };
   const areaCursor = { stroke: isDark ? 'rgba(45,212,191,0.4)' : 'rgba(15,118,110,0.4)', strokeWidth: 1.5 };
 
   return (
@@ -137,13 +159,13 @@ export function DashboardPage({ metrics, documents, onOpenDoc, onOpenUpload, onO
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               {trend.length <= 2 ? (
-                <BarChart data={trend} margin={{ top: 10, right: 16, left: -12, bottom: 0 }} barGap={12}>
+                <BarChart data={trend} margin={{ top: 10, right: 16, left: -12, bottom: 0 }} barGap={10} barCategoryGap="30%">
                   <CartesianGrid strokeDasharray="3 3" stroke={isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'} vertical={false} />
                   <XAxis dataKey="periodo" tick={{ fill: isDark ? '#8B949E' : '#57606A', fontSize: 12 }} axisLine={false} tickLine={false} />
                   <YAxis allowDecimals={false} tick={{ fill: isDark ? '#8B949E' : '#57606A', fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <Tooltip contentStyle={tooltipStyle} itemStyle={tooltipItemStyle} labelStyle={tooltipLabelStyle} cursor={barCursor} />
-                  <Bar dataKey="cargados" name="Cargados" fill="#0F766E" radius={[8, 8, 0, 0]} maxBarSize={56} />
-                  <Bar dataKey="resumidos" name="Resumidos IA" fill="#4338CA" radius={[8, 8, 0, 0]} maxBarSize={56} />
+                  <Tooltip content={<ChartTooltip isDark={isDark} />} cursor={barCursor} />
+                  <Bar dataKey="cargados" name="Cargados" fill="#0F766E" radius={[8, 8, 0, 0]} maxBarSize={52} />
+                  <Bar dataKey="resumidos" name="Resumidos IA" fill="#4338CA" radius={[8, 8, 0, 0]} maxBarSize={52} />
                 </BarChart>
               ) : (
                 <AreaChart data={trend} margin={{ top: 10, right: 16, left: -12, bottom: 0 }}>
@@ -156,9 +178,9 @@ export function DashboardPage({ metrics, documents, onOpenDoc, onOpenUpload, onO
                   <CartesianGrid strokeDasharray="3 3" stroke={isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'} vertical={false} />
                   <XAxis dataKey="periodo" tick={{ fill: isDark ? '#8B949E' : '#57606A', fontSize: 12 }} axisLine={false} tickLine={false} />
                   <YAxis allowDecimals={false} tick={{ fill: isDark ? '#8B949E' : '#57606A', fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <Tooltip contentStyle={tooltipStyle} itemStyle={tooltipItemStyle} labelStyle={tooltipLabelStyle} cursor={areaCursor} />
+                  <Tooltip content={<ChartTooltip isDark={isDark} />} cursor={areaCursor} />
                   <Area type="monotone" dataKey="cargados" name="Cargados" stroke="#0F766E" strokeWidth={2.4} fill="url(#gTeal)" />
-                  <Area type="monotone" dataKey="resumidos" name="Resumidos IA" stroke="#4338CA" strokeWidth={2.2} fillOpacity={0} />
+                  <Area type="monotone" dataKey="resumidos" name="Resumidos IA" stroke="#4338CA" strokeWidth={2.2} strokeDasharray="5 4" fillOpacity={0} />
                 </AreaChart>
               )}
             </ResponsiveContainer>
@@ -176,7 +198,7 @@ export function DashboardPage({ metrics, documents, onOpenDoc, onOpenUpload, onO
                     <Cell key={e.categoria} fill={COLORS[i % COLORS.length]} />
                   ))}
                 </Pie>
-                <Tooltip contentStyle={tooltipStyle} itemStyle={tooltipItemStyle} labelStyle={tooltipLabelStyle} />
+                <Tooltip content={<ChartTooltip isDark={isDark} />} />
               </PieChart>
             </ResponsiveContainer>
           </div>

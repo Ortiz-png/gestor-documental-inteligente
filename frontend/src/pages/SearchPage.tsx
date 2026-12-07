@@ -1,5 +1,6 @@
-import { Clock, Search, Sparkles } from 'lucide-react';
+import { Clock, FileSearch, Search, Sparkles } from 'lucide-react';
 import { Fragment, useCallback, useEffect, useState, type FormEvent } from 'react';
+import { toast } from 'sonner';
 import { api } from '../api/client';
 import type { BusquedaResponse, CategoriaOut, HistorialOut } from '../types';
 import { estadoBadgeClass, fileBadgeClass, fileKind, formatDate } from '../utils/format';
@@ -29,9 +30,13 @@ export function SearchPage({ categories, onOpenDoc }: Props) {
   const [history, setHistory] = useState<HistorialOut[]>([]);
 
   const runSearch = useCallback(async (term: string, c = catId) => {
-    const res = await api.searchDocuments(term, c ? Number(c) : undefined);
-    setResult(res);
-    if (term.trim()) api.getSearchHistory().then(setHistory).catch(() => {});
+    try {
+      const res = await api.searchDocuments(term, c ? Number(c) : undefined);
+      setResult(res);
+      if (term.trim()) api.getSearchHistory().then(setHistory).catch(() => {});
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Error al ejecutar la búsqueda.');
+    }
   }, [catId]);
 
   useEffect(() => {
@@ -107,6 +112,13 @@ export function SearchPage({ categories, onOpenDoc }: Props) {
       </form>
 
       <div className="space-y-4">
+        {result && result.items.length === 0 && (
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-paper-border bg-paper-surface py-14 text-center dark:border-white/12 dark:bg-slatex-surface">
+            <FileSearch className="h-9 w-9 text-[#57606A]/50" />
+            <p className="mt-3 text-base font-semibold">Sin coincidencias para tu búsqueda</p>
+            <p className="mt-1 text-sm text-[#57606A] dark:text-[#8B949E]">Prueba con otro término o quita el filtro de categoría.</p>
+          </div>
+        )}
         {(result?.items ?? []).map((item) => {
           const d = item.documento;
           const kind = fileKind(d.tipo_mime, d.nombre_archivo);

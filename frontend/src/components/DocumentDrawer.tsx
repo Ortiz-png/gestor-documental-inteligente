@@ -39,27 +39,43 @@ export function DocumentDrawer({ docId, onClose, onChanged }: Props) {
     };
   }, [docId, onClose]);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && docId !== null) onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [docId, onClose]);
+
   const handleDownload = async () => {
     if (!doc) return;
-    const blob = await api.downloadDocumentBlob(doc.id);
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = doc.nombre_archivo;
-    a.click();
-    URL.revokeObjectURL(url);
+    try {
+      const blob = await api.downloadDocumentBlob(doc.id);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = doc.nombre_archivo;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Error al descargar');
+    }
   };
 
   const handleExport = async () => {
     if (!doc) return;
-    const data = await api.exportDocumentJson(doc.id);
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `doc-${doc.id}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    try {
+      const data = await api.exportDocumentJson(doc.id);
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `doc-${doc.id}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Error al exportar JSON');
+    }
   };
 
   const handleStatus = async (estado: EstadoDocumento) => {
