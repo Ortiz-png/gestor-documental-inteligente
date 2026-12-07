@@ -8,7 +8,11 @@ import { formatDate, initialsFromName } from '../utils/format';
 export function UsersPage() {
   const [users, setUsers] = useState<UsuarioOut[]>([]);
   const load = useCallback(async () => {
-    setUsers(await api.listUsers());
+    try {
+      setUsers(await api.listUsers());
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'No se pudieron cargar los usuarios.');
+    }
   }, []);
 
   useEffect(() => {

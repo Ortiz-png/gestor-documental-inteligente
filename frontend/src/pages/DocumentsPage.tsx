@@ -29,20 +29,28 @@ export function DocumentsPage({ documents, categories, onOpenDoc, onOpenUpload, 
   }, [documents, q, cat, estado]);
 
   const onDownload = async (d: DocumentoOut) => {
-    const blob = await api.downloadDocumentBlob(d.id);
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = d.nombre_archivo;
-    a.click();
-    URL.revokeObjectURL(url);
+    try {
+      const blob = await api.downloadDocumentBlob(d.id);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = d.nombre_archivo;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'No se pudo descargar el documento.');
+    }
   };
 
   const onDelete = async (d: DocumentoOut) => {
     if (!window.confirm(`¿Eliminar "${d.titulo}"?`)) return;
-    await api.deleteDocument(d.id);
-    toast.success('Documento eliminado');
-    onChanged();
+    try {
+      await api.deleteDocument(d.id);
+      toast.success('Documento eliminado');
+      onChanged();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'No se pudo eliminar el documento.');
+    }
   };
 
   return (

@@ -44,11 +44,24 @@ export function DashboardPage({ metrics, documents, onOpenDoc, onOpenUpload, onO
   const trend = metrics?.tendencia_semanal ?? [];
   const tooltipStyle = {
     backgroundColor: isDark ? '#161D26' : '#FCFBF8',
-    border: isDark ? '1px solid rgba(255,255,255,0.12)' : '1px solid #E5E2D9',
+    border: isDark ? '1px solid rgba(255,255,255,0.14)' : '1px solid #E5E2D9',
     borderRadius: '12px',
     fontSize: '13px',
     color: isDark ? '#E6EDF3' : '#1C2128',
+    boxShadow: isDark ? '0 10px 28px rgba(0,0,0,0.45)' : '0 8px 24px rgba(15,23,42,0.12)',
   };
+  const tooltipItemStyle = {
+    color: isDark ? '#E6EDF3' : '#1C2128',
+    fontWeight: 600,
+    padding: '2px 0',
+  };
+  const tooltipLabelStyle = {
+    color: isDark ? '#8B949E' : '#57606A',
+    fontWeight: 600,
+    marginBottom: '4px',
+  };
+  const barCursor = { fill: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,118,110,0.08)', radius: 8 };
+  const areaCursor = { stroke: isDark ? 'rgba(45,212,191,0.4)' : 'rgba(15,118,110,0.4)', strokeWidth: 1.5 };
 
   return (
     <div className="space-y-8">
@@ -128,7 +141,7 @@ export function DashboardPage({ metrics, documents, onOpenDoc, onOpenUpload, onO
                   <CartesianGrid strokeDasharray="3 3" stroke={isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'} vertical={false} />
                   <XAxis dataKey="periodo" tick={{ fill: isDark ? '#8B949E' : '#57606A', fontSize: 12 }} axisLine={false} tickLine={false} />
                   <YAxis allowDecimals={false} tick={{ fill: isDark ? '#8B949E' : '#57606A', fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <Tooltip contentStyle={tooltipStyle} />
+                  <Tooltip contentStyle={tooltipStyle} itemStyle={tooltipItemStyle} labelStyle={tooltipLabelStyle} cursor={barCursor} />
                   <Bar dataKey="cargados" name="Cargados" fill="#0F766E" radius={[8, 8, 0, 0]} maxBarSize={56} />
                   <Bar dataKey="resumidos" name="Resumidos IA" fill="#4338CA" radius={[8, 8, 0, 0]} maxBarSize={56} />
                 </BarChart>
@@ -143,7 +156,7 @@ export function DashboardPage({ metrics, documents, onOpenDoc, onOpenUpload, onO
                   <CartesianGrid strokeDasharray="3 3" stroke={isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'} vertical={false} />
                   <XAxis dataKey="periodo" tick={{ fill: isDark ? '#8B949E' : '#57606A', fontSize: 12 }} axisLine={false} tickLine={false} />
                   <YAxis allowDecimals={false} tick={{ fill: isDark ? '#8B949E' : '#57606A', fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <Tooltip contentStyle={tooltipStyle} />
+                  <Tooltip contentStyle={tooltipStyle} itemStyle={tooltipItemStyle} labelStyle={tooltipLabelStyle} cursor={areaCursor} />
                   <Area type="monotone" dataKey="cargados" name="Cargados" stroke="#0F766E" strokeWidth={2.4} fill="url(#gTeal)" />
                   <Area type="monotone" dataKey="resumidos" name="Resumidos IA" stroke="#4338CA" strokeWidth={2.2} fillOpacity={0} />
                 </AreaChart>
@@ -163,7 +176,7 @@ export function DashboardPage({ metrics, documents, onOpenDoc, onOpenUpload, onO
                     <Cell key={e.categoria} fill={COLORS[i % COLORS.length]} />
                   ))}
                 </Pie>
-                <Tooltip contentStyle={tooltipStyle} />
+                <Tooltip contentStyle={tooltipStyle} itemStyle={tooltipItemStyle} labelStyle={tooltipLabelStyle} />
               </PieChart>
             </ResponsiveContainer>
           </div>
