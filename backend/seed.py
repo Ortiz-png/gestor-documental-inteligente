@@ -52,22 +52,22 @@ def run_seed() -> None:
     storage.mkdir(parents=True, exist_ok=True)
 
     with SessionLocal() as db:
-        admin = db.scalar(select(Usuario).where(Usuario.email == "admin@documind.local"))
+        admin = db.scalar(select(Usuario).where(Usuario.email == "admin@documind.co"))
         if not admin:
             admin = Usuario(
                 nombre="Santiago Ortiz Claros",
-                email="admin@documind.local",
+                email="admin@documind.co",
                 password_hash=hash_password("Admin1234!"),
                 rol=RolEnum.ADMIN.value,
                 activo=True,
             )
             db.add(admin)
 
-        demo_user = db.scalar(select(Usuario).where(Usuario.email == "usuario@documind.local"))
+        demo_user = db.scalar(select(Usuario).where(Usuario.email == "usuario@documind.co"))
         if not demo_user:
             demo_user = Usuario(
                 nombre="Laura Mendoza",
-                email="usuario@documind.local",
+                email="usuario@documind.co",
                 password_hash=hash_password("Usuario1234!"),
                 rol=RolEnum.USUARIO.value,
                 activo=True,
@@ -114,7 +114,7 @@ def run_seed() -> None:
             db.add(AnalisisIA(documento_id=doc.id, **ai_data))
 
         db.commit()
-    print("SEED_OK: admin@documind.local / Admin1234! | usuario@documind.local / Usuario1234!")
+    print("SEED_OK: admin@documind.co / Admin1234! | usuario@documind.co / Usuario1234!")
 
 
 if __name__ == "__main__":
