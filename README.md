@@ -39,10 +39,32 @@ Sistema web para el **almacenamiento, clasificación y consulta inteligente de d
 
 | Semana | Sprint | Actividad Principal | Evidencias / Entregables |
 | :--- | :--- | :--- | :--- |
-| **1 (Actual)** | Sprint 1 | Análisis y diseño | SRS, Historias de Usuario/Backlog, MER y UML, Prototipo en Stitch, Registro de Prompts |
-| **2** | Sprint 2 | Backend y base de datos | Esquema PostgreSQL, API REST en FastAPI, Auth/Roles, CRUD y documentación de endpoints |
+| **1 (Completada)** | Sprint 1 | Análisis y diseño | SRS IEEE 830 (`30 HU`, `30 RF`, `30 RNF`), 5 diagramas UML/MER, prototipo UI/UX auditado, registro de prompts |
+| **2 (Actual)** | Sprint 2 | Backend y base de datos | Esquema PostgreSQL 18, API REST FastAPI, Auth JWT + Argon2id/RBAC, CRUD, extracción de texto, IA y pruebas `pytest` |
 | **3** | Sprint 3 | Frontend e integración | Interfaz gráfica responsive, integración con API, validaciones y pruebas de integración |
 | **4** | Sprint 4 | Pruebas y despliegue | Pruebas funcionales/usabilidad, correcciones, despliegue, MVP y sustentación |
+
+---
+
+## Ejecución del Backend (Semana 2)
+
+```powershell
+# 1. Crear entorno virtual e instalar dependencias
+python -m venv .venv
+.\.venv\Scripts\pip install -r backend\requirements.txt
+
+# 2. (Opcional) Levantar PostgreSQL 18 con Docker y configurar .env desde .env.example
+docker compose up -d db
+copy .env.example .env
+
+# 3. Cargar datos semilla y arrancar API REST (Swagger en http://127.0.0.1:8000/docs)
+$env:PYTHONPATH="backend"
+.\.venv\Scripts\python.exe backend\seed.py
+.\.venv\Scripts\uvicorn.exe app.main:app --app-dir backend --reload --port 8000
+
+# 4. Ejecutar pruebas automatizadas
+.\.venv\Scripts\pytest.exe backend\tests -v
+```
 
 ---
 

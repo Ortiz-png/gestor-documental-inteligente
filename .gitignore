@@ -27,4 +27,7 @@ Thumbs.db
 tmp/
 temp/
 .playwright-mcp/
+backend/storage/
+backend/*.db
+backend/*.sqlite3
 
