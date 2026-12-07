@@ -1,4 +1,5 @@
 import { ArrowUpRight, Command, FileText, FolderKanban, Gauge, Sparkles, Upload } from 'lucide-react';
+import { useState } from 'react';
 import {
   Area,
   AreaChart,
@@ -73,6 +74,10 @@ export function DashboardPage({ metrics, documents, onOpenDoc, onOpenUpload, onO
   const { user } = useAuth();
   const { theme } = useTheme();
   const isDark = theme === 'dark';
+  const [activeSlice, setActiveSlice] = useState<number | null>(null);
+  const categorias = metrics?.distribucion_categorias ?? [];
+  const activeCat = activeSlice !== null ? categorias[activeSlice] : null;
+  const activeColor = activeSlice !== null ? COLORS[activeSlice % COLORS.length] : null;
 
   const kpis = [
     { label: 'Documentos totales', value: metrics?.total_documentos ?? 0, hint: 'Repositorio activo', icon: FileText },
@@ -186,21 +191,76 @@ export function DashboardPage({ metrics, documents, onOpenDoc, onOpenUpload, onO
         <div className="rounded-2xl border border-paper-border bg-paper-surface p-6 dark:border-white/[0.08] dark:bg-slatex-surface lg:col-span-5 xl:col-span-4">
           <h2 className="text-base font-bold">Distribución por categoría</h2>
           <p className="mb-4 text-sm text-[#57606A] dark:text-[#8B949E]">Proporción del archivo corporativo</p>
-          <div className="h-52 w-full">
+          <div className="relative h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
-                <Pie data={metrics?.distribucion_categorias ?? []} dataKey="cantidad" nameKey="categoria" innerRadius={54} outerRadius={82} paddingAngle={3} stroke="none">
-                  {(metrics?.distribucion_categorias ?? []).map((e, i) => (
-                    <Cell key={e.categoria} fill={COLORS[i % COLORS.length]} />
+                <Pie
+                  data={categorias}
+                  dataKey="cantidad"
+                  nameKey="categoria"
+                  innerRadius={62}
+                  outerRadius={90}
+                  paddingAngle={3}
+                  stroke="none"
+                  onMouseEnter={(_, idx) => setActiveSlice(idx)}
+                  onMouseLeave={() => setActiveSlice(null)}
+                >
+                  {categorias.map((e, i) => (
+                    <Cell
+                      key={e.categoria}
+                      fill={COLORS[i % COLORS.length]}
+                      fillOpacity={activeSlice === null || activeSlice === i ? 1 : 0.35}
+                      style={{ cursor: 'pointer', transition: 'fill-opacity 180ms ease' }}
+                    />
                   ))}
                 </Pie>
-                <Tooltip content={<ChartTooltip isDark={isDark} />} />
               </PieChart>
             </ResponsiveContainer>
+
+            {/* Indicador dinámico centrado dentro del círculo */}
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-6">
+              {activeCat ? (
+                <>
+                  <span
+                    className="mb-1 h-2.5 w-2.5 rounded-full"
+                    style={{ backgroundColor: activeColor ?? '#0F766E' }}
+                  />
+                  <span className="max-w-[110px] truncate text-xs font-bold">
+                    {activeCat.categoria}
+                  </span>
+                  <span
+                    className="font-mono text-2xl font-extrabold tabular-nums leading-tight"
+                    style={{ color: activeColor ?? undefined }}
+                  >
+                    {activeCat.cantidad}
+                  </span>
+                  <span className="font-mono text-[11px] text-[#57606A] dark:text-[#8B949E]">
+                    {activeCat.porcentaje}%
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#57606A] dark:text-[#8B949E]">
+                    Total
+                  </span>
+                  <span className="font-mono text-2xl font-extrabold tabular-nums">
+                    {metrics?.total_documentos ?? 0}
+                  </span>
+                  <span className="text-[11px] text-[#57606A] dark:text-[#8B949E]">docs</span>
+                </>
+              )}
+            </div>
           </div>
-          <div className="mt-3 space-y-2.5">
-            {(metrics?.distribucion_categorias ?? []).map((c, i) => (
-              <div key={c.categoria} className="flex items-center justify-between text-sm">
+          <div className="mt-3 space-y-2">
+            {categorias.map((c, i) => (
+              <div
+                key={c.categoria}
+                onMouseEnter={() => setActiveSlice(i)}
+                onMouseLeave={() => setActiveSlice(null)}
+                className={`flex cursor-pointer items-center justify-between rounded-lg px-2 py-1 text-sm transition ${
+                  activeSlice === i ? 'bg-paper-elevated dark:bg-white/[0.06]' : ''
+                }`}
+              >
                 <span className="flex items-center gap-2.5 font-medium">
                   <span className="h-3 w-3 rounded-full" style={{ backgroundColor: COLORS[i % COLORS.length] }} />
                   {c.categoria}
