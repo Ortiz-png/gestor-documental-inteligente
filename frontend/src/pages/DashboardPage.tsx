@@ -1,5 +1,4 @@
 import { ArrowUpRight, Command, FileText, FolderKanban, Gauge, Sparkles, Upload } from 'lucide-react';
-import { useState, type MouseEvent } from 'react';
 import {
   Area,
   AreaChart,
@@ -74,14 +73,6 @@ export function DashboardPage({ metrics, documents, onOpenDoc, onOpenUpload, onO
   const { user } = useAuth();
   const { theme } = useTheme();
   const isDark = theme === 'dark';
-  const [barPointer, setBarPointer] = useState<{ x: number; y: number } | undefined>(undefined);
-
-  const handleBarMouseMove = (e: MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = Math.min(Math.max(e.clientX - rect.left + 14, 12), Math.max(12, rect.width - 175));
-    const y = Math.max(8, e.clientY - rect.top - 78);
-    setBarPointer({ x, y });
-  };
 
   const kpis = [
     { label: 'Documentos totales', value: metrics?.total_documentos ?? 0, hint: 'Repositorio activo', icon: FileText },
@@ -91,7 +82,6 @@ export function DashboardPage({ metrics, documents, onOpenDoc, onOpenUpload, onO
   ];
 
   const trend = metrics?.tendencia_semanal ?? [];
-  const barCursor = { fill: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(15,118,110,0.07)', radius: 8 };
   const areaCursor = { stroke: isDark ? 'rgba(45,212,191,0.4)' : 'rgba(15,118,110,0.4)', strokeWidth: 1.5 };
 
   return (
@@ -162,18 +152,14 @@ export function DashboardPage({ metrics, documents, onOpenDoc, onOpenUpload, onO
             </div>
           </div>
 
-          <div
-            className="h-72 w-full"
-            onMouseMove={handleBarMouseMove}
-            onMouseLeave={() => setBarPointer(undefined)}
-          >
+          <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               {trend.length <= 2 ? (
                 <BarChart data={trend} margin={{ top: 10, right: 16, left: -12, bottom: 0 }} barGap={10} barCategoryGap="30%">
                   <CartesianGrid strokeDasharray="3 3" stroke={isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'} vertical={false} />
                   <XAxis dataKey="periodo" tick={{ fill: isDark ? '#8B949E' : '#57606A', fontSize: 12 }} axisLine={false} tickLine={false} />
                   <YAxis allowDecimals={false} tick={{ fill: isDark ? '#8B949E' : '#57606A', fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <Tooltip content={<ChartTooltip isDark={isDark} />} cursor={barCursor} position={barPointer} />
+                  <Tooltip content={<ChartTooltip isDark={isDark} />} cursor={false} shared={false} />
                   <Bar dataKey="cargados" name="Cargados" fill="#0F766E" radius={[8, 8, 0, 0]} maxBarSize={52} />
                   <Bar dataKey="resumidos" name="Resumidos IA" fill="#4338CA" radius={[8, 8, 0, 0]} maxBarSize={52} />
                 </BarChart>
