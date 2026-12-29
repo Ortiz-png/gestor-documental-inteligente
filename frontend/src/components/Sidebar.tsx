@@ -187,29 +187,26 @@ export function Sidebar({
 
       {/* Pie de perfil limpio */}
       {user && (
-        <div className="mt-auto border-t border-paper-border p-4 dark:border-white/[0.08]">
-          <div className="flex items-center justify-between rounded-xl bg-paper-elevated/80 px-3 py-2.5 dark:bg-slatex-elevated/70">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-teal/15 font-mono text-xs font-bold text-accent-teal dark:text-accent-teal-soft">
-                {initialsFromName(user.nombre)}
-              </div>
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold">{user.nombre}</p>
-                <p className="truncate font-mono text-[10px] uppercase tracking-wider text-accent-teal dark:text-accent-teal-soft">
-                  {user.rol === 'admin' ? 'Administrador' : 'Usuario'}
-                </p>
-              </div>
+        <div className="mt-auto space-y-2.5 border-t border-paper-border p-4 dark:border-white/[0.08]">
+          <div className="flex items-center gap-3 rounded-xl bg-paper-elevated/80 px-3 py-2.5 dark:bg-slatex-elevated/70">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-teal/15 font-mono text-xs font-bold text-accent-teal dark:text-accent-teal-soft">
+              {initialsFromName(user.nombre)}
             </div>
-            <button
-              type="button"
-              onClick={logout}
-              title="Cerrar sesión"
-              aria-label="Cerrar sesión"
-              className="rounded-lg p-2 text-[#57606A] transition hover:bg-rose-500/10 hover:text-rose-600 dark:text-[#8B949E] dark:hover:text-rose-400"
-            >
-              <LogOut className="h-4 w-4" />
-            </button>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold">{user.nombre}</p>
+              <p className="truncate font-mono text-[10px] uppercase tracking-wider text-accent-teal dark:text-accent-teal-soft">
+                {user.rol === 'admin' ? 'Administrador' : 'Usuario'}
+              </p>
+            </div>
           </div>
+          <button
+            type="button"
+            onClick={logout}
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-500/25 bg-rose-500/8 px-3 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-500/15 dark:text-rose-400"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            <span>Cerrar sesión</span>
+          </button>
         </div>
       )}
     </div>

@@ -163,3 +163,85 @@ def test_document_upload_extraction_ai_search_bola_and_dashboard(client):
     assert dash.status_code == 200
     assert dash.json()["total_documentos"] == 1
     assert dash.json()["procesados_ia"] == 1
+
+
+def test_auth_errors_and_inactive_user_blocked(client):
+    # Login fallido devuelve 401
+    bad_login = client.post(
+        "/api/v1/auth/login",
+        json={"email": "admin@test.co", "password": "WrongPassword!"},
+    )
+    assert bad_login.status_code == 401
+
+    # Endpoint protegido sin token o con token inválido devuelve 401
+    assert client.get("/api/v1/auth/me").status_code == 401
+    assert client.get("/api/v1/auth/me", headers={"Authorization": "Bearer token-invalido"}).status_code == 401
+
+    # Desactivar usuario impide iniciar sesión
+    client.post(
+        "/api/v1/auth/register",
+        json={"nombre": "Usuario Bloqueado", "email": "bloqueado@test.co", "password": "Password123!"},
+    )
+    admin_h = _login(client, "admin@test.co", "Admin1234!")
+    users = client.get("/api/v1/usuarios", headers=admin_h).json()
+    target_id = next(u["id"] for u in users if u["email"] == "bloqueado@test.co")
+
+    deact = client.patch(f"/api/v1/usuarios/{target_id}/estado", headers=admin_h, json={"activo": False})
+    assert deact.status_code == 200
+    assert deact.json()["activo"] is False
+
+    blocked_login = client.post(
+        "/api/v1/auth/login",
+        json={"email": "bloqueado@test.co", "password": "Password123!"},
+    )
+    assert blocked_login.status_code in (401, 403)
+
+
+def test_txt_upload_list_filters_bola_all_endpoints_and_delete(client):
+    client.post(
+        "/api/v1/auth/register",
+        json={"nombre": "Autor TXT", "email": "autor_txt@test.co", "password": "Password123!"},
+    )
+    client.post(
+        "/api/v1/auth/register",
+        json={"nombre": "Tercero", "email": "tercero@test.co", "password": "Password123!"},
+    )
+    author_h = _login(client, "autor_txt@test.co", "Password123!")
+    other_h = _login(client, "tercero@test.co", "Password123!")
+
+    cats = client.get("/api/v1/categorias", headers=author_h).json()
+    cat_id = cats[0]["id"]
+
+    content = (
+        "Contrato de prestación de servicios tecnológicos para DocuMind IA. "
+        "Incluye cláusulas de confidencialidad, entregables de Sprint 3 y despliegue en producción."
+    ).encode("utf-8")
+
+    up = client.post(
+        "/api/v1/documentos",
+        headers=author_h,
+        data={"titulo": "Contrato Servicios Tech", "categoria_id": str(cat_id)},
+        files={"archivo": ("contrato.txt", content, "text/plain")},
+    )
+    assert up.status_code == 201, up.text
+    doc_id = up.json()["id"]
+
+    # Listado con filtro y paginación
+    listed = client.get(f"/api/v1/documentos?categoria_id={cat_id}", headers=author_h)
+    assert listed.status_code == 200
+    assert listed.json()["total"] == 1
+
+    # BOLA completo en PATCH, descargar, reprocesar y exportar
+    assert client.patch(f"/api/v1/documentos/{doc_id}", headers=other_h, json={"estado": "Aprobado"}).status_code == 403
+    assert client.get(f"/api/v1/documentos/{doc_id}/descargar", headers=other_h).status_code == 403
+    assert client.post(f"/api/v1/documentos/{doc_id}/reprocesar", headers=other_h).status_code == 403
+    assert client.get(f"/api/v1/documentos/{doc_id}/exportar", headers=other_h).status_code == 403
+
+    # 404 en documento inexistente
+    assert client.get("/api/v1/documentos/999999", headers=author_h).status_code == 404
+
+    # Borrado por propietario
+    deleted = client.delete(f"/api/v1/documentos/{doc_id}", headers=author_h)
+    assert deleted.status_code == 200
+    assert client.get(f"/api/v1/documentos/{doc_id}", headers=author_h).status_code == 404
+

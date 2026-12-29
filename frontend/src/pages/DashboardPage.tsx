@@ -106,7 +106,7 @@ export function DashboardPage({ metrics, documents, onOpenDoc, onOpenUpload, onO
             onClick={onOpenPalette}
             className="inline-flex items-center gap-2 rounded-xl border border-paper-border bg-paper-surface px-4 py-2.5 text-sm font-semibold transition hover:border-accent-teal/50 dark:border-white/10 dark:bg-slatex-surface"
           >
-            <Command className="h-4 w-4 text-accent-teal" /> Paleta <kbd className="font-mono text-xs opacity-70">Ctrl+K</kbd>
+            <Command className="h-4 w-4 text-accent-teal" /> Acceso rápido <kbd className="font-mono text-xs opacity-70">Ctrl+K</kbd>
           </button>
           <button
             type="button"

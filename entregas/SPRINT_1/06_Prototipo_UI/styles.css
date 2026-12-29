@@ -1,0 +1,128 @@
+:root {
+  --color-primary: #1E40AF;
+  --color-primary-hover: #1D4ED8;
+  --color-secondary: #3B82F6;
+  --color-accent: #D97706;
+  --color-bg: #F8FAFC;
+  --color-card: #FFFFFF;
+  --color-fg: #0F172A;
+  --color-heading: #1E3A8A;
+  --color-muted: #E9EEF6;
+  --color-muted-fg: #475569;
+  --color-border: #E2E8F0;
+  --color-destructive: #DC2626;
+  --color-success: #059669;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Fira Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--color-bg);
+  color: var(--color-fg);
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono-data {
+  font-family: 'Fira Code', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sidebar */
+.nav-item {
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.nav-item.active {
+  background-color: #EFF6FF;
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.nav-item.active i,
+.nav-item.active svg {
+  color: var(--color-primary);
+}
+
+/* Cards & Elevation */
+.surface-card {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.surface-card:hover {
+  border-color: #CBD5E1;
+}
+
+/* Status Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.badge-approved { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+.badge-review   { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
+.badge-draft    { background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; }
+.badge-archived { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+
+/* Focus accessibility */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Quality meter */
+.meter-track {
+  height: 8px;
+  background: #E2E8F0;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 300ms ease;
+}
+
+/* Highlight snippet */
+mark.search-hit {
+  background-color: #FEF3C7;
+  color: #92400E;
+  padding: 0 3px;
+  border-radius: 3px;
+  font-weight: 500;
+}
+
+/* Scrollbar subtle */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

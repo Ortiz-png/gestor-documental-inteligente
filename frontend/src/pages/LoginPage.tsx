@@ -1,4 +1,4 @@
-import { ArrowRight, Database, Lock, Moon, ShieldCheck, Sparkles, Sun } from 'lucide-react';
+import { ArrowRight, Lock, Moon, ShieldCheck, Sparkles, Sun } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
@@ -41,36 +41,30 @@ export function LoginPage() {
             </div>
             <div>
               <span className="text-lg font-extrabold tracking-tight">DocuMind IA</span>
-              <p className="text-xs text-[#57606A] dark:text-[#8B949E]">SENA ADSO · Ficha 3407799 · Proyecto #21</p>
+              <p className="text-xs text-[#57606A] dark:text-[#8B949E]">Gestor Documental Inteligente</p>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-paper-border bg-paper-bg px-3 py-1 font-mono text-xs text-[#57606A] dark:border-white/10 dark:bg-slatex-bg dark:text-[#8B949E]">
-            <Database className="h-3.5 w-3.5 text-accent-teal" /> Python · FastAPI · PostgreSQL 18
-          </span>
         </div>
 
         <div className="my-10 max-w-xl space-y-5">
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-accent-teal dark:text-accent-teal-soft">
-            Diseño Ergonómico · Nivel Avanzado
-          </p>
           <h1 className="text-4xl font-extrabold leading-[1.14] tracking-tight">
-            Gestión documental inteligente pensada para{' '}
-            <span className="text-accent-teal dark:text-accent-teal-soft">lectura prolongada sin fatiga</span>.
+            Organiza, analiza y encuentra tus documentos{' '}
+            <span className="text-accent-teal dark:text-accent-teal-soft">en segundos</span>.
           </h1>
           <p className="text-[15px] leading-relaxed text-[#57606A] dark:text-[#8B949E]">
-            Centraliza PDF, DOCX y TXT con validación de firma binaria, índice Full-Text Search en PostgreSQL 18,
-            resúmenes automáticos IA y control de acceso RBAC + anti-BOLA.
+            Centraliza tus archivos PDF, Word y texto plano en un solo lugar, obtén resúmenes automáticos con IA
+            y encuentra cualquier dato al instante.
           </p>
         </div>
 
         <div className="grid grid-cols-3 gap-4 border-t border-paper-border pt-6 dark:border-white/[0.08]">
           {[
-            ['ISO 29148', '40 RF · 40 RNF · 40 HU'],
-            ['OWASP API', 'Argon2id + JWT + Anti-BOLA'],
-            ['FTS GIN', 'Búsqueda en milisegundos'],
+            ['Resúmenes IA', 'Ideas clave al instante'],
+            ['Búsqueda rápida', 'Encuentra todo en segundos'],
+            ['Acceso seguro', 'Control por roles y cuentas'],
           ].map(([k, v]) => (
             <div key={k}>
-              <p className="font-mono text-xs font-semibold">{k}</p>
+              <p className="text-xs font-semibold">{k}</p>
               <p className="mt-0.5 text-xs text-[#57606A] dark:text-[#8B949E]">{v}</p>
             </div>
           ))}
@@ -85,7 +79,7 @@ export function LoginPage() {
             className="inline-flex items-center gap-1.5 rounded-xl border border-paper-border bg-paper-surface px-3 py-1.5 text-xs font-medium dark:border-white/10 dark:bg-slatex-surface"
           >
             {theme === 'dark' ? <Sun className="h-3.5 w-3.5 text-amber-400" /> : <Moon className="h-3.5 w-3.5 text-accent-indigo" />}
-            <span>{theme === 'dark' ? 'Papel Cálido' : 'Nordic Slate'}</span>
+            <span>{theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}</span>
           </button>
         </div>
 
@@ -184,7 +178,7 @@ export function LoginPage() {
         </div>
 
         <p className="flex items-center justify-center gap-1.5 text-[11px] text-[#57606A] dark:text-[#8B949E]">
-          <Lock className="h-3 w-3" /> JWT HS256 + Argon2id · FastAPI + PostgreSQL 18
+          <Lock className="h-3 w-3" /> Acceso protegido · DocuMind IA
         </p>
       </section>
     </div>

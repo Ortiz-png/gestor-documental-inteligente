@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocuMind IA — Gestor Documental Inteligente (Prototipo Semana 1)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="min-h-screen flex bg-[#F8FAFC] text-slate-900">
+
+  <!-- Mobile Drawer Overlay -->
+  <div id="mobileOverlay" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+    <!-- Brand -->
+    <div class="h-16 px-5 flex items-center justify-between border-b border-slate-200">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-[#1E40AF] flex items-center justify-center text-white shadow-sm">
+          <i data-lucide="file-scan" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="block text-sm font-bold text-[#1E3A8A] leading-tight">DocuMind IA</span>
+          <span class="block text-[11px] text-slate-500 font-mono-data">ADSO · FastAPI</span>
+        </div>
+      </div>
+      <button type="button" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer" onclick="toggleSidebar(false)" aria-label="Cerrar menú">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav class="flex-1 p-3 space-y-1 overflow-y-auto" aria-label="Navegación principal">
+      <p class="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Workspace</p>
+      <button type="button" data-view="dashboard" class="nav-item active w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-600 hover:bg-slate-100 cursor-pointer">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+        <span>Dashboard Analítico</span>
+      </button>
+      <button type="button" data-view="documentos" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-600 hover:bg-slate-100 cursor-pointer">
+        <i data-lucide="folder-open" class="w-4 h-4"></i>
+        <span>Documentos &amp; IA</span>
+        <span id="navDocCount" class="ml-auto text-xs font-mono-data px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">6</span>
+      </button>
+      <button type="button" data-view="busquedas" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-600 hover:bg-slate-100 cursor-pointer">
+        <i data-lucide="search" class="w-4 h-4"></i>
+        <span>Búsqueda Inteligente</span>
+      </button>
+
+      <p class="px-3 pt-5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Administración</p>
+      <button type="button" data-view="categorias" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-600 hover:bg-slate-100 cursor-pointer">
+        <i data-lucide="tags" class="w-4 h-4"></i>
+        <span>Categorías</span>
+      </button>
+      <button type="button" data-view="usuarios" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-600 hover:bg-slate-100 cursor-pointer">
+        <i data-lucide="users" class="w-4 h-4"></i>
+        <span>Usuarios y Roles</span>
+      </button>
+    </nav>
+
+    <!-- User Footer -->
+    <div class="p-3 border-t border-slate-200 space-y-2">
+      <button type="button" onclick="openModal('loginModal')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 cursor-pointer">
+        <i data-lucide="shield-check" class="w-4 h-4 text-[#1E40AF]"></i>
+        <span>Vista Autenticación JWT</span>
+      </button>
+      <div class="flex items-center gap-3 px-2 py-1.5 rounded-lg bg-slate-50 border border-slate-200/80">
+        <div class="w-8 h-8 rounded-full bg-[#1E40AF] text-white text-xs font-semibold flex items-center justify-center">SO</div>
+        <div class="min-w-0 flex-1">
+          <p class="text-xs font-semibold text-slate-800 truncate">Santiago Ortiz</p>
+          <p class="text-[11px] text-slate-500 truncate">Administrador · Ficha 3407799</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Topbar -->
+    <header class="h-16 bg-white border-b border-slate-200 px-4 lg:px-6 flex items-center justify-between gap-4 sticky top-0 z-20">
+      <div class="flex items-center gap-3 min-w-0 flex-1">
+        <button type="button" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer" onclick="toggleSidebar(true)" aria-label="Abrir menú">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="relative flex-1 max-w-xl">
+          <i data-lucide="sparkles" class="w-4 h-4 text-[#D97706] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="globalSearchInput"
+            type="text"
+            placeholder="Buscar en títulos, texto extraído o resúmenes IA (ej. contrato, presupuesto, PostgreSQL)..."
+            class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-[#1E40AF]"
+          />
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-50 text-[#1E40AF] text-xs font-mono-data border border-blue-100">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          Prototipo UI/UX · Sprint 1
+        </span>
+        <button type="button" onclick="openModal('uploadModal')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#1E40AF] hover:bg-[#1D4ED8] text-white text-sm font-medium shadow-sm cursor-pointer">
+          <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Cargar Documento</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Dynamic Views Container -->
+    <main class="flex-1 p-4 lg:p-6 max-w-[1600px] w-full mx-auto space-y-6">
+
+      <!-- VIEW 1: DASHBOARD ANALÍTICO (ESTILO POWER BI) -->
+      <section id="view-dashboard" class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h1 class="text-xl font-bold text-[#1E3A8A]">Dashboard de Inteligencia Documental</h1>
+            <p class="text-sm text-slate-500">Monitoreo en tiempo real de ingesta, extracción de texto, resúmenes IA y calidad documental.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="dashCategoryFilter" onchange="renderDashboard()" class="text-xs bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-700 cursor-pointer">
+              <option value="all">Todas las categorías</option>
+              <option value="Contratos">Contratos</option>
+              <option value="Finanzas">Finanzas</option>
+              <option value="Técnico">Técnico</option>
+              <option value="Académico">Académico</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- KPI Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="surface-card p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-500 uppercase tracking-wide">Total Documentos</span>
+              <div class="w-8 h-8 rounded-lg bg-blue-50 text-[#1E40AF] flex items-center justify-center">
+                <i data-lucide="files" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span id="kpiTotalDocs" class="text-2xl font-bold text-slate-900 font-mono-data">6</span>
+              <span class="text-xs font-medium text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">+18% mes</span>
+            </div>
+            <p class="mt-1 text-xs text-slate-500">PDF, DOCX y TXT indexados en PostgreSQL</p>
+          </div>
+
+          <div class="surface-card p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-500 uppercase tracking-wide">Procesados con IA</span>
+              <div class="w-8 h-8 rounded-lg bg-amber-50 text-[#D97706] flex items-center justify-center">
+                <i data-lucide="cpu" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span id="kpiProcessed" class="text-2xl font-bold text-slate-900 font-mono-data">100%</span>
+              <span class="text-xs font-medium text-[#1E40AF] bg-blue-50 px-1.5 py-0.5 rounded">Extracción + Resumen</span>
+            </div>
+            <p class="mt-1 text-xs text-slate-500">Texto extraído y resumen ejecutivo listo</p>
+          </div>
+
+          <div class="surface-card p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-500 uppercase tracking-wide">Categorías Activas</span>
+              <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center">
+                <i data-lucide="folder-tree" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span id="kpiCategories" class="text-2xl font-bold text-slate-900 font-mono-data">4</span>
+              <span class="text-xs text-slate-500">de 5 creadas</span>
+            </div>
+            <p class="mt-1 text-xs text-slate-500">Clasificación asistida por palabras clave</p>
+          </div>
+
+          <div class="surface-card p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-500 uppercase tracking-wide">Calidad Documental</span>
+              <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                <i data-lucide="gauge" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span id="kpiQuality" class="text-2xl font-bold text-slate-900 font-mono-data">91%</span>
+              <span class="text-xs font-medium text-emerald-700">Óptimo</span>
+            </div>
+            <div class="mt-2 meter-track">
+              <div id="kpiQualityBar" class="meter-fill bg-emerald-600" style="width: 91%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="surface-card p-4 lg:col-span-2">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h2 class="text-sm font-semibold text-slate-800">Documentos Cargados y Resumidos por Semana</h2>
+                <p class="text-xs text-slate-500">Actividad de ingesta frente a procesamiento automático con IA</p>
+              </div>
+              <span class="text-xs font-mono-data text-slate-500">Últimas 6 semanas</span>
+            </div>
+            <div class="h-56">
+              <canvas id="trendChart"></canvas>
+            </div>
+          </div>
+
+          <div class="surface-card p-4">
+            <div class="mb-3">
+              <h2 class="text-sm font-semibold text-slate-800">Distribución por Categoría</h2>
+              <p class="text-xs text-slate-500">Proporción del repositorio documental</p>
+            </div>
+            <div class="h-56 flex items-center justify-center">
+              <canvas id="categoryChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Table + Live AI Analysis Inspector -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+          <!-- Recent Documents Table -->
+          <div class="surface-card xl:col-span-7 overflow-hidden">
+            <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-semibold text-slate-800">Documentos Recientes</h2>
+                <p class="text-xs text-slate-500">Selecciona una fila para inspeccionar su análisis IA en tiempo real</p>
+              </div>
+              <button type="button" onclick="switchView('documentos')" class="text-xs font-medium text-[#1E40AF] hover:underline cursor-pointer">Ver todos</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="py-2.5 px-4">Documento</th>
+                    <th class="py-2.5 px-3">Categoría</th>
+                    <th class="py-2.5 px-3">Calidad</th>
+                    <th class="py-2.5 px-3">Estado</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboardDocTable" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- AI Analysis Panel (Vibe Design Inspector) -->
+          <div class="surface-card xl:col-span-5 p-4 space-y-4">
+            <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+              <div class="min-w-0">
+                <span class="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-[#D97706]">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Panel de Análisis IA
+                </span>
+                <h2 id="aiDocTitle" class="text-base font-bold text-slate-900 truncate mt-0.5">Seleccione un documento</h2>
+                <p id="aiDocMeta" class="text-xs text-slate-500 font-mono-data mt-0.5"></p>
+              </div>
+              <div class="text-right shrink-0">
+                <span id="aiDocScore" class="text-xl font-bold font-mono-data text-[#1E40AF]">94%</span>
+                <span class="block text-[10px] uppercase tracking-wider text-slate-400">Calidad</span>
+              </div>
+            </div>
+
+            <!-- Executive Summary -->
+            <div class="bg-slate-50 border border-slate-200/80 rounded-lg p-3">
+              <h3 class="text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
+                <i data-lucide="align-left" class="w-3.5 h-3.5 text-[#1E40AF]"></i> Resumen Ejecutivo Automático
+              </h3>
+              <p id="aiDocSummary" class="text-xs leading-relaxed text-slate-700"></p>
+            </div>
+
+            <!-- Keywords -->
+            <div>
+              <h3 class="text-xs font-semibold text-slate-700 mb-2">Etiquetas y Palabras Clave Sugeridas</h3>
+              <div id="aiDocTags" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- Findings -->
+            <div>
+              <h3 class="text-xs font-semibold text-slate-700 mb-2">Hallazgos de Calidad del Texto</h3>
+              <ul id="aiDocFindings" class="space-y-1.5 text-xs"></ul>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="pt-2 border-t border-slate-100 flex flex-wrap gap-2">
+              <button type="button" onclick="quickAction('reprocess')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#1E40AF] text-xs font-medium cursor-pointer">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Reprocesar IA
+              </button>
+              <button type="button" onclick="quickAction('approve')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-medium cursor-pointer">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Aprobar
+              </button>
+              <button type="button" onclick="quickAction('download')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium cursor-pointer">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Descargar
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: DOCUMENTOS Y CARGA -->
+      <section id="view-documentos" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h1 class="text-xl font-bold text-[#1E3A8A]">Repositorio de Documentos</h1>
+            <p class="text-sm text-slate-500">Carga segura (PDF, DOCX, TXT), extracción automática de texto y gestión de ciclo de vida.</p>
+          </div>
+          <button type="button" onclick="openModal('uploadModal')" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#1E40AF] hover:bg-[#1D4ED8] text-white text-sm font-medium cursor-pointer">
+            <i data-lucide="plus" class="w-4 h-4"></i> Nuevo Documento
+          </button>
+        </div>
+
+        <!-- Filters -->
+        <div class="surface-card p-3.5 flex flex-wrap items-center gap-3">
+          <div class="relative flex-1 min-w-[200px]">
+            <i data-lucide="filter" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="docFilterText" oninput="renderDocumentsView()" type="text" placeholder="Filtrar por título o archivo..." class="w-full pl-9 pr-3 py-1.5 text-sm border border-slate-200 rounded-lg bg-slate-50 focus:bg-white" />
+          </div>
+          <select id="docFilterCat" onchange="renderDocumentsView()" class="text-sm border border-slate-200 rounded-lg px-3 py-1.5 bg-white cursor-pointer">
+            <option value="all">Categoría: Todas</option>
+            <option value="Contratos">Contratos</option>
+            <option value="Finanzas">Finanzas</option>
+            <option value="Técnico">Técnico</option>
+            <option value="Académico">Académico</option>
+          </select>
+          <select id="docFilterStatus" onchange="renderDocumentsView()" class="text-sm border border-slate-200 rounded-lg px-3 py-1.5 bg-white cursor-pointer">
+            <option value="all">Estado: Todos</option>
+            <option value="Aprobado">Aprobado</option>
+            <option value="Revisión">Revisión</option>
+            <option value="Borrador">Borrador</option>
+            <option value="Archivado">Archivado</option>
+          </select>
+        </div>
+
+        <!-- Full Documents Table -->
+        <div class="surface-card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-4">Título y Archivo</th>
+                  <th class="py-3 px-3">Categoría</th>
+                  <th class="py-3 px-3">Tamaño</th>
+                  <th class="py-3 px-3">Estado</th>
+                  <th class="py-3 px-3">Calidad IA</th>
+                  <th class="py-3 px-4 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="fullDocTable" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: BÚSQUEDA INTELIGENTE -->
+      <section id="view-busquedas" class="hidden space-y-5">
+        <div>
+          <h1 class="text-xl font-bold text-[#1E3A8A]">Búsqueda Inteligente en Contenido</h1>
+          <p class="text-sm text-slate-500">Consulta por texto extraído, palabras clave y resúmenes con fragmentos destacados (PostgreSQL Full-Text Search).</p>
+        </div>
+
+        <div class="surface-card p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="smartSearchInput" type="text" value="FastAPI" placeholder="Ej. FastAPI, cláusula de confidencialidad, presupuesto, PostgreSQL..." class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-300 rounded-lg focus:border-[#1E40AF]" />
+            </div>
+            <button type="button" onclick="executeSmartSearch()" class="px-5 py-2.5 rounded-lg bg-[#1E40AF] hover:bg-[#1D4ED8] text-white text-sm font-medium cursor-pointer">
+              Buscar ahora
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            <span>Consultas recientes:</span>
+            <button type="button" onclick="runHistoryQuery('FastAPI')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-[#1E40AF] cursor-pointer">FastAPI</button>
+            <button type="button" onclick="runHistoryQuery('presupuesto')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-[#1E40AF] cursor-pointer">presupuesto</button>
+            <button type="button" onclick="runHistoryQuery('confidencialidad')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-[#1E40AF] cursor-pointer">confidencialidad</button>
+            <button type="button" onclick="runHistoryQuery('PostgreSQL')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-[#1E40AF] cursor-pointer">PostgreSQL</button>
+          </div>
+        </div>
+
+        <div id="searchResultsContainer" class="space-y-3"></div>
+      </section>
+
+      <!-- VIEW 4: CATEGORÍAS -->
+      <section id="view-categorias" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h1 class="text-xl font-bold text-[#1E3A8A]">Gestión de Categorías Documentales</h1>
+            <p class="text-sm text-slate-500">Taxonomía activa para organizar y clasificar automáticamente el repositorio.</p>
+          </div>
+          <button type="button" onclick="showToast('Formulario de nueva categoría listo para Sprint 2 (POST /api/v1/categorias)')" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#1E40AF] hover:bg-[#1D4ED8] text-white text-sm font-medium cursor-pointer">
+            <i data-lucide="folder-plus" class="w-4 h-4"></i> Nueva Categoría
+          </button>
+        </div>
+
+        <div id="categoriesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- VIEW 5: USUARIOS Y ROLES -->
+      <section id="view-usuarios" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h1 class="text-xl font-bold text-[#1E3A8A]">Usuarios y Control de Acceso (RBAC)</h1>
+            <p class="text-sm text-slate-500">Administración de cuentas, roles (Admin / Usuario) y estado de acceso mediante JWT.</p>
+          </div>
+          <button type="button" onclick="showToast('Creación de usuario conectará con POST /api/v1/auth/register en Sprint 2')" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#1E40AF] hover:bg-[#1D4ED8] text-white text-sm font-medium cursor-pointer">
+            <i data-lucide="user-plus" class="w-4 h-4"></i> Registrar Usuario
+          </button>
+        </div>
+
+        <div class="surface-card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-4">Usuario</th>
+                  <th class="py-3 px-3">Correo</th>
+                  <th class="py-3 px-3">Rol</th>
+                  <th class="py-3 px-3">Documentos</th>
+                  <th class="py-3 px-3">Estado</th>
+                </tr>
+              </thead>
+              <tbody id="usersTable" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: UPLOAD DOCUMENT -->
+  <div id="uploadModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-[#1E3A8A]">Cargar Documento para Análisis IA</h2>
+        <button type="button" onclick="closeModal('uploadModal')" class="p-1 rounded-lg hover:bg-slate-100 cursor-pointer" aria-label="Cerrar">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="border-2 border-dashed border-blue-200 bg-blue-50/40 rounded-xl p-6 text-center space-y-2">
+        <div class="w-10 h-10 rounded-full bg-blue-100 text-[#1E40AF] flex items-center justify-center mx-auto">
+          <i data-lucide="file-up" class="w-5 h-5"></i>
+        </div>
+        <p class="text-sm font-medium text-slate-700">Arrastra tu archivo PDF, DOCX o TXT aquí</p>
+        <p class="text-xs text-slate-500">Tamaño máximo: 10 MB · Validación MIME automática</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Título del documento</label>
+          <input id="newDocTitle" type="text" placeholder="Ej. Informe Trimestral Q4" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Categoría</label>
+          <select id="newDocCat" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white">
+            <option>Técnico</option>
+            <option>Contratos</option>
+            <option>Finanzas</option>
+            <option>Académico</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('uploadModal')" class="px-4 py-2 text-sm rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer">Cancelar</button>
+        <button type="button" onclick="simulateUpload()" class="px-4 py-2 text-sm rounded-lg bg-[#1E40AF] hover:bg-[#1D4ED8] text-white font-medium cursor-pointer">Subir y Analizar con IA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LOGIN JWT PREVIEW -->
+  <div id="loginModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-[#1E40AF] text-white flex items-center justify-center">
+            <i data-lucide="lock" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-[#1E3A8A]">Iniciar Sesión — DocuMind IA</h2>
+            <p class="text-[11px] text-slate-500">Autenticación segura JWT (FastAPI OAuth2)</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('loginModal')" class="p-1 rounded-lg hover:bg-slate-100 cursor-pointer" aria-label="Cerrar">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Correo electrónico</label>
+          <input type="email" value="santiago.ortiz@sena.edu.co" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Contraseña</label>
+          <input type="password" value="••••••••••••" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg" />
+        </div>
+      </div>
+      <button type="button" onclick="closeModal('loginModal'); showToast('Sesión simulada validada con rol Administrador (JWT)');" class="w-full py-2.5 rounded-lg bg-[#1E40AF] hover:bg-[#1D4ED8] text-white text-sm font-medium cursor-pointer">
+        Ingresar al Repositorio
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs px-4 py-3 rounded-lg shadow-lg max-w-sm"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

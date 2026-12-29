@@ -1,0 +1,10 @@
+Repositorio oficial del proyecto DocuMind IA (Gestor Documental Inteligente):
+https://github.com/Ortiz-png/gestor-documental-inteligente
+
+Rama de desarrollo: develop
+Rama de QA: QA
+Rama principal: main
+
+Aprendiz: Santiago Ortiz Claros
+Ficha: 3407799 — SENA ADSO
+Sprint 3: Desarrollo del Frontend e Integración

@@ -1,0 +1,12 @@
+﻿PROYECTO #21 — GESTOR DOCUMENTAL INTELIGENTE (DocuMind IA)
+Aprendiz: Santiago Ortiz Claros
+Ficha: 3407799 (ADSO - SENA)
+Nivel: Avanzado (Python 3.12 + FastAPI + PostgreSQL 18)
+
+Repositorio GitHub:
+https://github.com/Ortiz-png/gestor-documental-inteligente
+
+Rama activa de desarrollo (Sprint 1 y Sprint 2): develop
+Credenciales demo (seed.py):
+- Admin: admin@documind.co / Admin1234!
+- Usuario: usuario@documind.co / Usuario1234!
