@@ -1,12 +1,10 @@
-import { ArrowRight, Lock, Moon, ShieldCheck, Sparkles, Sun } from 'lucide-react';
+import { ArrowRight, Lock, ShieldCheck, Sparkles } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
 
 export function LoginPage() {
   const { login, register } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [nombre, setNombre] = useState('');
   const [email, setEmail] = useState('');
@@ -72,16 +70,7 @@ export function LoginPage() {
       </section>
 
       <section className="flex min-h-screen flex-col justify-between p-6 sm:p-10 lg:col-span-5">
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-paper-border bg-paper-surface px-3 py-1.5 text-xs font-medium dark:border-white/10 dark:bg-slatex-surface"
-          >
-            {theme === 'dark' ? <Sun className="h-3.5 w-3.5 text-amber-400" /> : <Moon className="h-3.5 w-3.5 text-accent-indigo" />}
-            <span>{theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}</span>
-          </button>
-        </div>
+        <div />
 
         <div className="mx-auto w-full max-w-md space-y-6">
           <div>

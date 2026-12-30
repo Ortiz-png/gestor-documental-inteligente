@@ -1,4 +1,4 @@
-import { Menu, Moon, Search, Sun } from 'lucide-react';
+import { Menu } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Toaster, toast } from 'sonner';
 import { api } from './api/client';
@@ -18,12 +18,14 @@ import type { AppView, CategoriaOut, DashboardMetricasOut, DocumentoOut } from '
 
 function Shell() {
   const { user, loading } = useAuth();
-  const { theme, toggleTheme } = useTheme();
+  const { theme } = useTheme();
   const [view, setView] = useState<AppView>('dashboard');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [selectedDocId, setSelectedDocId] = useState<number | null>(null);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
+  const [selectedEstado, setSelectedEstado] = useState<string>('');
   const [metrics, setMetrics] = useState<DashboardMetricasOut | null>(null);
   const [documents, setDocuments] = useState<DocumentoOut[]>([]);
   const [categories, setCategories] = useState<CategoriaOut[]>([]);
@@ -65,64 +67,27 @@ function Shell() {
     <div className="min-h-screen bg-paper-bg text-[#1C2128] dark:bg-slatex-bg dark:text-[#E6EDF3]">
       <Sidebar
         activeView={view}
-        onSelectView={setView}
+        onSelectView={(nextView) => {
+          if (nextView === 'documentos') {
+            setSelectedCategoryId(null);
+            setSelectedEstado('');
+          }
+          setView(nextView);
+        }}
         docCount={documents.length}
-        onOpenPalette={() => setPaletteOpen(true)}
         onOpenUpload={() => setUploadOpen(true)}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
       />
 
-      {/* Barra superior responsiva con selector cómodo de tema */}
-      <header className="sticky top-0 z-20 border-b border-paper-border bg-paper-surface/90 backdrop-blur-md dark:border-white/[0.08] dark:bg-slatex-surface/90 lg:pl-64 xl:pl-72">
-        <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between px-4 py-3 sm:px-6 lg:px-10">
-          <div className="flex items-center gap-3 lg:hidden">
+      {/* Barra superior solo en móvil para abrir el menú */}
+      <header className="sticky top-0 z-20 border-b border-white/[0.08] bg-slatex-surface/90 backdrop-blur-md lg:hidden">
+        <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-3">
             <button type="button" onClick={() => setMobileOpen(true)} aria-label="Menú" className="rounded-lg p-1.5">
               <Menu className="h-5 w-5" />
             </button>
             <BrandLogo compact />
-          </div>
-
-          <div className="hidden lg:block" />
-
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => setPaletteOpen(true)}
-              aria-label="Buscar"
-              className="rounded-xl border border-paper-border bg-paper-bg p-2 text-[#57606A] dark:border-white/10 dark:bg-slatex-bg dark:text-[#8B949E] lg:hidden"
-            >
-              <Search className="h-4 w-4" />
-            </button>
-
-            <button
-              type="button"
-              data-testid="theme-toggle"
-              onClick={toggleTheme}
-              aria-label="Alternar modo claro u oscuro"
-              className="inline-flex items-center gap-1 rounded-xl border border-paper-border bg-paper-bg p-1 text-xs font-semibold transition hover:border-accent-teal/50 dark:border-white/10 dark:bg-slatex-bg"
-            >
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition ${
-                  theme === 'dark'
-                    ? 'bg-slatex-elevated text-white shadow-xs'
-                    : 'text-[#57606A]'
-                }`}
-              >
-                <Moon className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Oscuro</span>
-              </span>
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition ${
-                  theme === 'light'
-                    ? 'bg-paper-surface text-[#1C2128] shadow-xs'
-                    : 'text-[#8B949E]'
-                }`}
-              >
-                <Sun className="h-3.5 w-3.5 text-amber-500" />
-                <span className="hidden sm:inline">Claro</span>
-              </span>
-            </button>
           </div>
         </div>
       </header>
@@ -133,23 +98,48 @@ function Shell() {
             <DashboardPage
               metrics={metrics}
               documents={documents}
+              categories={categories}
               onOpenDoc={setSelectedDocId}
               onOpenUpload={() => setUploadOpen(true)}
-              onOpenPalette={() => setPaletteOpen(true)}
-              onGoDocs={() => setView('documentos')}
+              onGoDocs={() => {
+                setSelectedCategoryId(null);
+                setSelectedEstado('');
+                setView('documentos');
+              }}
+              onOpenCategory={(catId) => {
+                setSelectedEstado('');
+                setSelectedCategoryId(catId);
+                setView('documentos');
+              }}
+              onOpenStatus={(estado) => {
+                setSelectedCategoryId(null);
+                setSelectedEstado(estado);
+                setView('documentos');
+              }}
             />
           )}
           {view === 'documentos' && (
             <DocumentsPage
               documents={documents}
               categories={categories}
+              initialCategoryId={selectedCategoryId}
+              initialEstado={selectedEstado}
               onOpenDoc={setSelectedDocId}
               onOpenUpload={() => setUploadOpen(true)}
               onChanged={() => void refresh()}
             />
           )}
           {view === 'busqueda' && <SearchPage categories={categories} onOpenDoc={setSelectedDocId} />}
-          {view === 'categorias' && <CategoriesPage categories={categories} onChanged={() => void refresh()} />}
+          {view === 'categorias' && (
+            <CategoriesPage
+              categories={categories}
+              onChanged={() => void refresh()}
+              onOpenCategory={(catId) => {
+                setSelectedCategoryId(catId);
+                setView('documentos');
+              }}
+            />
+          )}
           {view === 'usuarios' && user.rol === 'admin' && <UsersPage />}
         </div>
       </main>

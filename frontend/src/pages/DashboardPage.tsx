@@ -1,113 +1,107 @@
-import { ArrowUpRight, Command, FileText, FolderKanban, Gauge, Sparkles, Upload } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Clock, FileText, Sparkles, Upload } from 'lucide-react';
 import { useState } from 'react';
-import {
-  Area,
-  AreaChart,
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts';
 import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
-import type { DashboardMetricasOut, DocumentoOut } from '../types';
+import type { CategoriaOut, DashboardMetricasOut, DocumentoOut } from '../types';
 import { estadoBadgeClass, fileBadgeClass, fileKind, formatBytes, formatDate } from '../utils/format';
 
 interface Props {
   metrics: DashboardMetricasOut | null;
   documents: DocumentoOut[];
+  categories: CategoriaOut[];
   onOpenDoc: (id: number) => void;
   onOpenUpload: () => void;
-  onOpenPalette: () => void;
   onGoDocs: () => void;
+  onOpenCategory: (categoryId: number) => void;
+  onOpenStatus: (estado: string) => void;
 }
 
 const COLORS = ['#0F766E', '#4338CA', '#B45309', '#64748B', '#059669'];
 
-interface CustomTooltipProps {
-  active?: boolean;
-  label?: string;
-  payload?: Array<{ name?: string; value?: number; color?: string; fill?: string }>;
-  isDark: boolean;
-}
+const STATUS_META = [
+  { key: 'Aprobado', label: 'Aprobados', barClass: 'bg-emerald-500', desc: 'Listos y validados' },
+  { key: 'Revisión', label: 'En revisión', barClass: 'bg-amber-500', desc: 'Pendientes de visto bueno' },
+  { key: 'Borrador', label: 'Borradores', barClass: 'bg-indigo-500', desc: 'Recién subidos o en edición' },
+  { key: 'Archivado', label: 'Archivados', barClass: 'bg-slate-400', desc: 'Histórico guardado' },
+] as const;
 
-function ChartTooltip({ active, label, payload, isDark }: CustomTooltipProps) {
-  if (!active || !payload || payload.length === 0) return null;
-  return (
-    <div
-      className={`rounded-xl border px-3.5 py-2.5 text-xs shadow-lg ${
-        isDark
-          ? 'border-white/15 bg-[#161D26] text-[#E6EDF3]'
-          : 'border-[#E5E2D9] bg-[#FCFBF8] text-[#1C2128]'
-      }`}
-    >
-      {label && (
-        <p className={`mb-1.5 font-mono text-[11px] font-semibold ${isDark ? 'text-[#8B949E]' : 'text-[#57606A]'}`}>
-          {label}
-        </p>
-      )}
-      <div className="space-y-1">
-        {payload.map((entry, idx) => (
-          <div key={`${entry.name}-${idx}`} className="flex items-center justify-between gap-4">
-            <span className="flex items-center gap-2 font-medium">
-              <span
-                className="h-2.5 w-2.5 shrink-0 rounded-full"
-                style={{ backgroundColor: entry.color || entry.fill || '#0F766E' }}
-              />
-              <span>{entry.name}</span>
-            </span>
-            <span className="font-mono font-bold tabular-nums">{entry.value}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export function DashboardPage({ metrics, documents, onOpenDoc, onOpenUpload, onOpenPalette, onGoDocs }: Props) {
+export function DashboardPage({
+  metrics,
+  documents,
+  categories,
+  onOpenDoc,
+  onOpenUpload,
+  onGoDocs,
+  onOpenCategory,
+  onOpenStatus,
+}: Props) {
   const { user } = useAuth();
-  const { theme } = useTheme();
-  const isDark = theme === 'dark';
   const [activeSlice, setActiveSlice] = useState<number | null>(null);
   const categorias = metrics?.distribucion_categorias ?? [];
   const activeCat = activeSlice !== null ? categorias[activeSlice] : null;
   const activeColor = activeSlice !== null ? COLORS[activeSlice % COLORS.length] : null;
 
+  const pendingDocs = documents.filter((d) => d.estado === 'Borrador' || d.estado === 'Revisión');
+  const approvedCount = documents.filter((d) => d.estado === 'Aprobado').length;
+  const totalDocsCount = metrics?.total_documentos ?? documents.length;
+  const approvedPct = totalDocsCount > 0 ? Math.round((approvedCount / totalDocsCount) * 100) : 0;
+
   const kpis = [
-    { label: 'Documentos totales', value: metrics?.total_documentos ?? 0, hint: 'Repositorio activo', icon: FileText },
-    { label: 'Procesados con IA', value: metrics?.procesados_ia ?? 0, suffix: `${metrics?.porcentaje_procesados ?? 0}%`, hint: 'Resumen y etiquetas', icon: Sparkles },
-    { label: 'Categorías activas', value: metrics?.categorias_activas ?? 0, suffix: `/ ${metrics?.categorias_totales ?? 0}`, hint: 'Taxonomía vigente', icon: FolderKanban },
-    { label: 'Calidad promedio IA', value: (metrics?.calidad_promedio ?? 0).toFixed(1), suffix: '/100', hint: 'Legibilidad documental', icon: Gauge },
+    {
+      label: 'Tus documentos',
+      value: totalDocsCount,
+      hint: 'Disponibles para consulta',
+      icon: FileText,
+      onClick: onGoDocs,
+    },
+    {
+      label: 'Analizados con IA',
+      value: metrics?.procesados_ia ?? 0,
+      suffix: `${metrics?.porcentaje_procesados ?? 0}%`,
+      hint: 'Con resumen y palabras clave',
+      icon: Sparkles,
+    },
+    {
+      label: 'Por revisar',
+      value: pendingDocs.length,
+      hint: pendingDocs.length > 0 ? 'Pendientes o en revisión' : 'Todo está al día',
+      icon: Clock,
+      onClick: onGoDocs,
+    },
+    {
+      label: 'Aprobados',
+      value: approvedCount,
+      suffix: `${approvedPct}%`,
+      hint: `Calidad promedio ${(metrics?.calidad_promedio ?? 0).toFixed(1)}/100`,
+      icon: CheckCircle2,
+      progress: approvedPct,
+    },
   ];
 
-  const trend = metrics?.tendencia_semanal ?? [];
-  const areaCursor = { stroke: isDark ? 'rgba(45,212,191,0.4)' : 'rgba(15,118,110,0.4)', strokeWidth: 1.5 };
+  const handleCategoryClick = (categoryName: string) => {
+    const match = categories.find((c) => c.nombre.toLowerCase() === categoryName.toLowerCase());
+    if (match) onOpenCategory(match.id);
+    else onGoDocs();
+  };
+
+  const statusBreakdown = STATUS_META.map((s) => {
+    const count = documents.filter((d) => d.estado === s.key).length;
+    const pct = documents.length > 0 ? Math.round((count / documents.length) * 100) : 0;
+    return { ...s, count, pct };
+  });
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-7">
       <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
             Hola, {user?.nombre.split(' ')[0] ?? 'Usuario'}
           </h1>
           <p className="mt-1.5 text-[15px] text-[#57606A] dark:text-[#8B949E]">
-            Supervisa la actividad documental, calidad IA y abre cualquier archivo en un clic.
+            Revisa tus pendientes, consulta resúmenes con IA y abre cualquier archivo en un clic.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={onOpenPalette}
-            className="inline-flex items-center gap-2 rounded-xl border border-paper-border bg-paper-surface px-4 py-2.5 text-sm font-semibold transition hover:border-accent-teal/50 dark:border-white/10 dark:bg-slatex-surface"
-          >
-            <Command className="h-4 w-4 text-accent-teal" /> Acceso rápido <kbd className="font-mono text-xs opacity-70">Ctrl+K</kbd>
-          </button>
           <button
             type="button"
             onClick={onOpenUpload}
@@ -118,14 +112,17 @@ export function DashboardPage({ metrics, documents, onOpenDoc, onOpenUpload, onO
         </div>
       </header>
 
-      {/* 4 KPI Cards amplias y legibles */}
+      {/* 4 KPI Cards amplias y accionables */}
       <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {kpis.map((k) => {
           const Icon = k.icon;
           return (
             <div
               key={k.label}
-              className="rounded-2xl border border-paper-border bg-paper-surface p-6 dark:border-white/[0.08] dark:bg-slatex-surface"
+              onClick={k.onClick}
+              className={`rounded-2xl border border-paper-border bg-paper-surface p-5 dark:border-white/[0.08] dark:bg-slatex-surface ${
+                k.onClick ? 'cursor-pointer transition hover:border-accent-teal/50' : ''
+              }`}
             >
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold text-[#57606A] dark:text-[#8B949E]">{k.label}</span>
@@ -133,64 +130,131 @@ export function DashboardPage({ metrics, documents, onOpenDoc, onOpenUpload, onO
                   <Icon className="h-5 w-5" />
                 </div>
               </div>
-              <div className="mt-4 flex items-baseline gap-2">
-                <span className="font-mono text-4xl font-bold tabular-nums">{k.value}</span>
+              <div className="mt-3.5 flex items-baseline gap-2">
+                <span className="font-mono text-3xl font-bold tabular-nums">{k.value}</span>
                 {k.suffix && <span className="font-mono text-sm font-semibold text-accent-teal dark:text-accent-teal-soft">{k.suffix}</span>}
               </div>
-              <p className="mt-2 text-sm text-[#57606A] dark:text-[#8B949E]">{k.hint}</p>
+              {typeof k.progress === 'number' && (
+                <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-paper-elevated dark:bg-white/[0.08]">
+                  <div className="h-full rounded-full bg-accent-teal transition-all" style={{ width: `${k.progress}%` }} />
+                </div>
+              )}
+              <p className="mt-2 text-xs text-[#57606A] dark:text-[#8B949E]">{k.hint}</p>
             </div>
           );
         })}
       </section>
 
-      {/* Gráficas equilibradas */}
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="rounded-2xl border border-paper-border bg-paper-surface p-6 dark:border-white/[0.08] dark:bg-slatex-surface lg:col-span-7 xl:col-span-8">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+      {/* Bloque útil: Pendientes por revisar en 1 clic */}
+      {pendingDocs.length > 0 && (
+        <section className="rounded-2xl border border-paper-border bg-paper-surface p-5 dark:border-white/[0.08] dark:bg-slatex-surface">
+          <div className="mb-3.5 flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-bold">Actividad de ingesta y análisis IA</h2>
-              <p className="text-sm text-[#57606A] dark:text-[#8B949E]">Documentos cargados frente a procesados con IA</p>
+              <h2 className="text-sm font-bold">Pendientes por revisar</h2>
+              <p className="text-xs text-[#57606A] dark:text-[#8B949E]">
+                Abre cualquiera para ver su resumen IA y aprobarlo
+              </p>
             </div>
-            <div className="flex items-center gap-4 text-xs text-[#57606A] dark:text-[#8B949E]">
-              <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-accent-teal" /> Cargados</span>
-              <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-accent-indigo" /> Resumidos IA</span>
+            <button
+              type="button"
+              onClick={onGoDocs}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-accent-teal hover:underline dark:text-accent-teal-soft"
+            >
+              Ver biblioteca <ArrowUpRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            {pendingDocs.slice(0, 3).map((d) => {
+              const kind = fileKind(d.tipo_mime, d.nombre_archivo);
+              return (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => onOpenDoc(d.id)}
+                  className="flex flex-col justify-between rounded-xl border border-paper-border bg-paper-bg/70 p-4 text-left transition hover:border-accent-teal/50 dark:border-white/[0.07] dark:bg-slatex-bg/70"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="line-clamp-1 text-sm font-semibold">{d.titulo}</p>
+                    <span className={`shrink-0 rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold ${fileBadgeClass(kind)}`}>
+                      {kind}
+                    </span>
+                  </div>
+                  <div className="mt-3 flex items-center justify-between gap-2 text-xs text-[#57606A] dark:text-[#8B949E]">
+                    <span className="truncate">{d.categoria_nombre}</span>
+                    <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${estadoBadgeClass(d.estado)}`}>
+                      {d.estado}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Estado real de documentos + Distribución por categoría */}
+      <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="flex flex-col justify-between rounded-2xl border border-paper-border bg-paper-surface p-6 dark:border-white/[0.08] dark:bg-slatex-surface lg:col-span-7 xl:col-span-8">
+          <div>
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-base font-bold">Estado de tus documentos</h2>
+                <p className="text-sm text-[#57606A] dark:text-[#8B949E]">
+                  Avance real de revisión y aprobación de tu biblioteca
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onGoDocs}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-accent-teal hover:underline dark:text-accent-teal-soft"
+              >
+                Gestionar todos <ArrowUpRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              {statusBreakdown.map((s) => (
+                <button
+                  key={s.key}
+                  type="button"
+                  onClick={() => onOpenStatus(s.key)}
+                  className="block w-full space-y-1.5 rounded-xl p-2 text-left transition hover:bg-paper-bg/80 dark:hover:bg-white/[0.04]"
+                >
+                  <div className="flex items-center justify-between text-sm">
+                    <div className="flex items-center gap-2">
+                      <span className={`h-2.5 w-2.5 rounded-full ${s.barClass}`} />
+                      <span className="font-semibold">{s.label}</span>
+                      <span className="hidden text-xs text-[#57606A] dark:text-[#8B949E] sm:inline">· {s.desc}</span>
+                    </div>
+                    <span className="font-mono text-xs font-semibold tabular-nums">
+                      {s.count} <span className="text-[#57606A] dark:text-[#8B949E]">({s.pct}%)</span>
+                    </span>
+                  </div>
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-paper-elevated dark:bg-white/[0.06]">
+                    <div
+                      className={`h-full rounded-full ${s.barClass} transition-all duration-300`}
+                      style={{ width: `${s.pct}%` }}
+                    />
+                  </div>
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className="h-72 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              {trend.length <= 2 ? (
-                <BarChart data={trend} margin={{ top: 10, right: 16, left: -12, bottom: 0 }} barGap={10} barCategoryGap="30%">
-                  <CartesianGrid strokeDasharray="3 3" stroke={isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'} vertical={false} />
-                  <XAxis dataKey="periodo" tick={{ fill: isDark ? '#8B949E' : '#57606A', fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <YAxis allowDecimals={false} tick={{ fill: isDark ? '#8B949E' : '#57606A', fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <Tooltip content={<ChartTooltip isDark={isDark} />} cursor={false} shared={false} />
-                  <Bar dataKey="cargados" name="Cargados" fill="#0F766E" radius={[8, 8, 0, 0]} maxBarSize={52} />
-                  <Bar dataKey="resumidos" name="Resumidos IA" fill="#4338CA" radius={[8, 8, 0, 0]} maxBarSize={52} />
-                </BarChart>
-              ) : (
-                <AreaChart data={trend} margin={{ top: 10, right: 16, left: -12, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="gTeal" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#0F766E" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#0F766E" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke={isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'} vertical={false} />
-                  <XAxis dataKey="periodo" tick={{ fill: isDark ? '#8B949E' : '#57606A', fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <YAxis allowDecimals={false} tick={{ fill: isDark ? '#8B949E' : '#57606A', fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <Tooltip content={<ChartTooltip isDark={isDark} />} cursor={areaCursor} />
-                  <Area type="monotone" dataKey="cargados" name="Cargados" stroke="#0F766E" strokeWidth={2.4} fill="url(#gTeal)" />
-                  <Area type="monotone" dataKey="resumidos" name="Resumidos IA" stroke="#4338CA" strokeWidth={2.2} strokeDasharray="5 4" fillOpacity={0} />
-                </AreaChart>
-              )}
-            </ResponsiveContainer>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-paper-border pt-4 text-xs text-[#57606A] dark:border-white/[0.06] dark:text-[#8B949E]">
+            <span>
+              Almacenamiento usado:{' '}
+              <strong className="font-mono text-[#1C2128] dark:text-[#E6EDF3]">
+                {formatBytes(documents.reduce((acc, d) => acc + d.tamano_bytes, 0))}
+              </strong>
+            </span>
+            <span>Haz clic en cualquier estado para filtrar tus documentos</span>
           </div>
         </div>
 
         <div className="rounded-2xl border border-paper-border bg-paper-surface p-6 dark:border-white/[0.08] dark:bg-slatex-surface lg:col-span-5 xl:col-span-4">
           <h2 className="text-base font-bold">Distribución por categoría</h2>
-          <p className="mb-4 text-sm text-[#57606A] dark:text-[#8B949E]">Proporción del archivo corporativo</p>
+          <p className="mb-4 text-sm text-[#57606A] dark:text-[#8B949E]">Haz clic en una categoría para ver sus archivos</p>
           <div className="relative h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -257,6 +321,7 @@ export function DashboardPage({ metrics, documents, onOpenDoc, onOpenUpload, onO
                 key={c.categoria}
                 onMouseEnter={() => setActiveSlice(i)}
                 onMouseLeave={() => setActiveSlice(null)}
+                onClick={() => handleCategoryClick(c.categoria)}
                 className={`flex cursor-pointer items-center justify-between rounded-lg px-2 py-1 text-sm transition ${
                   activeSlice === i ? 'bg-paper-elevated dark:bg-white/[0.06]' : ''
                 }`}

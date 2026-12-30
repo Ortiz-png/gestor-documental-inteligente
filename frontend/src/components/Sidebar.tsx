@@ -1,6 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
-  Command,
   FileText,
   FolderKanban,
   LayoutDashboard,
@@ -18,7 +17,6 @@ interface SidebarProps {
   activeView: AppView;
   onSelectView: (view: AppView) => void;
   docCount: number;
-  onOpenPalette: () => void;
   onOpenUpload: () => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
@@ -65,7 +63,6 @@ export function Sidebar({
   activeView,
   onSelectView,
   docCount,
-  onOpenPalette,
   onOpenUpload,
   mobileOpen,
   onCloseMobile,
@@ -148,7 +145,7 @@ export function Sidebar({
       </div>
 
       {/* Acciones principales */}
-      <div className="space-y-2.5 px-4 pt-5 pb-3">
+      <div className="px-4 pt-5 pb-3">
         <button
           type="button"
           onClick={() => {
@@ -159,23 +156,6 @@ export function Sidebar({
         >
           <Upload className="h-4 w-4" />
           <span>Subir documento</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            onCloseMobile();
-            onOpenPalette();
-          }}
-          className="flex w-full items-center justify-between rounded-xl border border-paper-border bg-paper-bg px-3.5 py-2.5 text-xs font-medium text-[#57606A] transition hover:border-accent-teal/50 dark:border-white/[0.08] dark:bg-slatex-bg dark:text-[#8B949E]"
-        >
-          <span className="flex items-center gap-2">
-            <Search className="h-3.5 w-3.5" />
-            <span>Búsqueda rápida...</span>
-          </span>
-          <kbd className="inline-flex items-center gap-0.5 rounded border border-paper-border bg-paper-surface px-1.5 py-0.5 font-mono text-[10px] dark:border-white/10 dark:bg-slatex-elevated">
-            <Command className="h-2.5 w-2.5" />K
-          </kbd>
         </button>
       </div>
 

@@ -1,5 +1,5 @@
 import { Download, Eye, FileText, Search, Trash2, Upload } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { api } from '../api/client';
 import type { CategoriaOut, DocumentoOut } from '../types';
@@ -8,15 +8,33 @@ import { estadoBadgeClass, fileBadgeClass, fileKind, formatBytes, formatDate } f
 interface Props {
   documents: DocumentoOut[];
   categories: CategoriaOut[];
+  initialCategoryId?: number | null;
+  initialEstado?: string;
   onOpenDoc: (id: number) => void;
   onOpenUpload: () => void;
   onChanged: () => void;
 }
 
-export function DocumentsPage({ documents, categories, onOpenDoc, onOpenUpload, onChanged }: Props) {
+export function DocumentsPage({
+  documents,
+  categories,
+  initialCategoryId = null,
+  initialEstado = '',
+  onOpenDoc,
+  onOpenUpload,
+  onChanged,
+}: Props) {
   const [q, setQ] = useState('');
-  const [cat, setCat] = useState('');
-  const [estado, setEstado] = useState('');
+  const [cat, setCat] = useState(initialCategoryId ? String(initialCategoryId) : '');
+  const [estado, setEstado] = useState(initialEstado);
+
+  useEffect(() => {
+    setCat(initialCategoryId ? String(initialCategoryId) : '');
+  }, [initialCategoryId]);
+
+  useEffect(() => {
+    setEstado(initialEstado);
+  }, [initialEstado]);
 
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
